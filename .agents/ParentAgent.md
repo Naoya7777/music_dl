@@ -56,3 +56,5 @@ REQUIRED_CHANGESは指摘の原因を特定し、許可されたパスと残予�
 要求と処理は[文書索引](../.docs/README.md)からProjectContext/Architectureへ追跡する。GUI通知・DownloadServiceの単一実行境界と設定保存の整合性を確認する。実YouTube接続、音声取得、FFmpeg変換、GUI/run.ps1起動、settings.jsonや利用者の保存物の変更は別の副作用として扱い、文書検証の権限へ含めない。
 
 最終報告は、変更理由とパス、受入条件の達成状況、実施した検証とGate・Reviewの判定、Evidence保存先、未実施・失敗・残存リスク、人間判断、Gitのcommitとpush有無を含める。実差分とindexを確認し、今回の変更だけを明示stageして許可されたlocal commitへ記録する。変更不要なら不要なcommitを作らない。状態更新は親が行い、詳細ログは既存Evidenceへ分ける。
+
+停止条件は該当機能・実行経路に限定して適用し、影響のない作業は自律的に継続する。反復障害は機能の必要性から再評価する。既存禁止経路の別名起動・迂回や、未実施または失敗した検証の合格扱いは禁止する。
