@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "project_id": "music_dl",
+  "standard_id": "DN-DEV-STD",
+  "version": "1.0.0",
+  "status": "CANDIDATE",
+  "standard_commit": "5fe798b2d7f627eabfc48669d7eff083b8de1d93",
+  "bundle_sha256": "72e7b357603262c26b483ba822913dc3b28b4ec1999af0cd39dc16f2b35ec213",
+  "switch_commit": null,
+  "scope": ".docs/00_DocumentIndex.md .. .docs/08_SystemFlow.html",
+  "previous_standard": "v5.1",
+  "rollback_commit": "8c97688eb405c24cdf308bdad82700307f8ee9be",
+  "approval_ref": "https://github.com/Naoya7777/DevNexus/issues/38#issuecomment-7435724446",
+  "owner": "music_dl Maintainer",
+  "notes": "P3順次展開（music_dl）の標準9文書刷新候補。正式発効（ACTIVE）は Human の実物品質確認および発効判断後に確定する。"
+}

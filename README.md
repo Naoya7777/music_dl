@@ -34,4 +34,4 @@ powershell -ExecutionPolicy Bypass -File .\run.ps1
 
 初回または必要なファイルがない場合だけ環境を準備します。既に準備済みの場合は、その環境を再利用してアプリを起動します。
 
-詳しい導入方法とトラブル対応は [使い方ガイド](.docs/UI_design.md#d-98bbb2166f)、仕様は[プロジェクト概要](.docs/ProjectContext.md) を参照してください。
+詳しい導入方法とトラブル対応は [使い方ガイド](.docs/05_UIOperationDesign.md#d-98bbb2166f)、仕様は[要件定義書](.docs/02_Requirements.md)・[文書索引](.docs/00_DocumentIndex.md) を参照してください。

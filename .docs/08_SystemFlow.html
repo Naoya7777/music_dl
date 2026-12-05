@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>システム概念図</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elev: #121a30;
+      --bg-card: #16203a;
+      --bg-soft: #1b2746;
+      --border: #29385f;
+      --border-strong: #3d5287;
+      --text: #e8eefc;
+      --muted: #a6b4d4;
+      --accent: #5ea3ff;
+      --accent-soft: rgba(94, 163, 255, 0.16);
+      --ok: #39d19b;
+      --ok-soft: rgba(57, 209, 155, 0.14);
+      --warn: #edbb74;
+      --warn-soft: rgba(237, 187, 116, 0.15);
+      --err: #ff7b8a;
+      --err-soft: rgba(255, 123, 138, 0.15);
+      --radius: 14px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+      background: radial-gradient(circle at top right, #162347 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    code {
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 0.9em;
+      background: rgba(94, 163, 255, 0.12);
+      color: #cfe3ff;
+      padding: 0.12em 0.42em;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    a { color: #8ec0ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 276px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: #0e1529;
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .brand {
+      padding: 14px 14px 16px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(94, 163, 255, 0.16), rgba(57, 209, 155, 0.08));
+      border: 1px solid var(--border-strong);
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: var(--bg-soft);
+      color: var(--text);
+      border-color: var(--border-strong);
+      text-decoration: none;
+    }
+
+    .nav-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(94, 163, 255, 0.15);
+      color: var(--accent);
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sidebar-note strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    main {
+      padding: 34px 40px 64px;
+      max-width: 1160px;
+      width: 100%;
+      margin: 0 auto;
+      min-width: 0;
+    }
+
+    .hero {
+      padding: 26px 28px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(94, 163, 255, 0.16), rgba(22, 32, 58, 0.94));
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .hero-lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+
+    .meta-table th,
+    .meta-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .meta-table thead th {
+      background: var(--bg-soft);
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .meta-table tbody th {
+      width: 180px;
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(18, 26, 48, 0.65);
+    }
+
+    .meta-table tbody tr:last-child th,
+    .meta-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .chapter {
+      margin-top: 36px;
+      padding-top: 12px;
+      scroll-margin-top: 24px;
+    }
+
+    .chapter-idx {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .chapter-intro {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 15.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border: 1px solid rgba(57, 209, 155, 0.35); }
+    .badge-accent { background: var(--accent-soft); color: #9ac6ff; border: 1px solid rgba(94, 163, 255, 0.35); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(237, 187, 116, 0.38); }
+    .badge-err { background: var(--err-soft); color: var(--err); border: 1px solid rgba(255, 123, 138, 0.38); }
+
+    .diagram-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .svg-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .line-sample {
+      width: 24px;
+      height: 0;
+      border-top: 2px solid var(--ok);
+    }
+
+    .line-sample.dashed {
+      border-top: 2px dashed var(--accent);
+    }
+
+    svg.flow-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-node {
+      cursor: pointer;
+      outline: none;
+    }
+
+    .svg-node rect {
+      fill: #182545;
+      stroke: #3d5287;
+      stroke-width: 1.5;
+      rx: 12;
+      transition: fill 0.15s ease, stroke 0.15s ease;
+    }
+
+    .svg-node:hover rect,
+    .svg-node:focus-visible rect,
+    .svg-node.selected rect {
+      fill: #203463;
+      stroke: #5ea3ff;
+      stroke-width: 2.2;
+    }
+
+    .node-tag { font-size: 10px; font-weight: 700; }
+    .node-title { font-size: 13px; font-weight: 700; fill: #eef4ff; }
+    .node-sub { font-size: 10.5px; fill: #a6b4d4; }
+
+    .detail-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .detail-head h3 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--text);
+    }
+
+    .detail-block {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .detail-block h4 {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    .detail-block p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      align-self: flex-start;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: #9ac6ff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    .extra-box {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .extra-box[hidden] { display: none; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .func-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    button.func-card {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: inherit;
+    }
+
+    button.func-card:hover,
+    button.func-card.active {
+      border-color: var(--accent);
+      background: #1b2a4d;
+    }
+
+    button.func-card strong { font-size: 14.5px; color: var(--text); }
+    button.func-card span.func-desc { font-size: 12.5px; color: var(--muted); }
+
+    .func-detail {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .func-detail h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+    .func-detail p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .scenario-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .scenario-tab {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .scenario-tab.active,
+    .scenario-tab:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .player-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .step-counter {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .player-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ctrl {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ctrl:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+    .step-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .step-card h3 { margin: 0 0 6px; font-size: 16px; color: var(--text); }
+    .step-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    .step-dots {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .step-dot.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+
+    table.std-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 13.5px;
+    }
+
+    table.std-table th,
+    table.std-table td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.std-table thead th {
+      background: var(--bg-soft);
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    table.std-table tbody tr:last-child td { border-bottom: none; }
+
+    .guard-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: rgba(237, 187, 116, 0.1);
+      border: 1px solid rgba(237, 187, 116, 0.4);
+    }
+
+    .guard-box h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--warn); }
+
+    .doc-links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .doc-link-card {
+      display: block;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: var(--text);
+    }
+
+    .doc-link-card:hover {
+      border-color: var(--accent);
+      background: #1b2a4d;
+      text-decoration: none;
+    }
+
+    .doc-link-card strong { display: block; font-size: 14px; color: #9ac6ff; margin-bottom: 3px; }
+    .doc-link-card span { font-size: 12.5px; color: var(--muted); }
+
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        background: #0e1529;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 16px;
+        gap: 10px;
+      }
+      .brand { padding: 10px 12px; }
+      .brand-sub, .sidebar-note { display: none; }
+      .nav-list { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+      .nav-link { padding: 6px 10px; font-size: 12.5px; }
+      main { padding: 22px 20px 48px; }
+      .diagram-shell { grid-template-columns: 1fr; }
+      .grid-3, .func-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 18px 14px 40px; }
+      h1 { font-size: 23px; }
+      .grid-3, .grid-2, .func-grid, .doc-links { grid-template-columns: 1fr; }
+      .meta-table tbody th { width: 120px; }
+      table.std-table thead { display: none; }
+      table.std-table, table.std-table tbody, table.std-table tr, table.std-table td {
+        display: block;
+        width: 100%;
+      }
+      table.std-table tr {
+        border-bottom: 1px solid var(--border-strong);
+        padding: 8px 0;
+      }
+      table.std-table td {
+        border-bottom: none;
+        padding: 5px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" aria-label="章ナビゲーション">
+      <div class="brand">
+        <div class="brand-kicker">INTERACTIVE SYSTEM DIAGRAM</div>
+        <div class="brand-title">Music DL</div>
+        <div class="brand-sub">単一動画音声抽出・MP3 保存アプリ</div>
+      </div>
+
+      <ul class="nav-list">
+        <li><a class="nav-link active" href="#section-1"><span class="nav-num">1</span>プロジェクト概要</a></li>
+        <li><a class="nav-link" href="#section-2"><span class="nav-num">2</span>システム概念図</a></li>
+        <li><a class="nav-link" href="#section-3"><span class="nav-num">3</span>主要機能と責務</a></li>
+        <li><a class="nav-link" href="#section-4"><span class="nav-num">4</span>処理フロー</a></li>
+        <li><a class="nav-link" href="#section-5"><span class="nav-num">5</span>実装状況・制約</a></li>
+        <li><a class="nav-link" href="#section-6"><span class="nav-num">6</span>今後の方針・関連文書</a></li>
+      </ul>
+
+      <div class="sidebar-note">
+        <strong>閲覧ガイド</strong>
+        図のノードや処理ステップを選択すると、GUI 層・コア層・外部ツール境界の責務と安全制御を段階的に確認できます。
+      </div>
+    </aside>
+
+    <main>
+      <header class="hero">
+        <div class="eyebrow">DOC-08 · インタラクティブシステム図解</div>
+        <h1>システム概念図</h1>
+        <p class="hero-lead">
+          Music DL（<code>music_dl</code>）は、権利・許諾を確認済みの YouTube 単一動画から音声を取得し、指定ビットレート（128 / 192 / 320 kbps）の MP3 としてローカル PC へ保存する Windows デスクトップアプリです。
+        </p>
+      </header>
+
+      <table class="meta-table" aria-label="文書メタデータ">
+        <thead>
+          <tr><th>項目</th><th>値</th></tr>
+        </thead>
+        <tbody>
+          <tr><th>文書ID</th><td>DOC-08</td></tr>
+          <tr><th>文書名</th><td>システム概念図</td></tr>
+          <tr><th>対象プロジェクト</th><td>music_dl</td></tr>
+          <tr><th>版</th><td>1.0.0</td></tr>
+          <tr><th>最終更新日</th><td>2026-12-05</td></tr>
+          <tr><th>文書状態</th><td>DRAFT</td></tr>
+          <tr><th>根拠コミット</th><td><code>8c97688eb405c24cdf308bdad82700307f8ee9be</code></td></tr>
+          <tr><th>管理責任者</th><td>music_dl Maintainer</td></tr>
+        </tbody>
+      </table>
+
+      <section class="chapter" id="section-1">
+        <span class="chapter-idx">CHAPTER 01</span>
+        <h2>プロジェクト概要</h2>
+        <p class="chapter-intro">
+          <code>yt-dlp</code> や FFmpeg のコマンド操作を単一のダークテーマ GUI へ集約し、事前検証・非同期スレッド分離・アトミック設定保存・URL マスキングを備えたローカル完結型ツールとして設計されています。
+        </p>
+
+        <div class="grid-3">
+          <article class="card">
+            <h3>単一方向レイヤー分離 <span class="badge badge-ok">設計原則</span></h3>
+            <p>GUI 層（<code>src/ui</code>）からコア層（<code>src/core</code>）への単一方向依存を徹底し、UI と外部ツール呼び出しを分離します。</p>
+          </article>
+          <article class="card">
+            <h3>UI Queue 非同期制御 <span class="badge badge-accent">応答性</span></h3>
+            <p>単一ワーカースレッド（<code>music-dl-worker</code>）が取得・変換を担い、<code>queue.Queue</code> 経由（50ms 周期）で安全に描画を更新します。</p>
+          </article>
+          <article class="card">
+            <h3>安全境界・権利遵守 <span class="badge badge-warn">安全性</span></h3>
+            <p>認証情報や履歴を保存せず、例外ログの URL は <code>[URL]</code> へマスク。権利・許諾確認済みの単一動画のみを対象とします。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="chapter" id="section-2">
+        <span class="chapter-idx">CHAPTER 02</span>
+        <h2>システム概念図</h2>
+        <p class="chapter-intro">
+          起動境界（<code>run.ps1</code>）から GUI、入力検証、設定管理、ワーカースレッド、外部ツール（<code>yt-dlp</code> / FFmpeg）までの全体構成です。各ノードをクリックして詳細を確認してください。
+        </p>
+
+        <div class="diagram-shell">
+          <div class="svg-box">
+            <div class="legend">
+              <span class="legend-item"><span class="line-sample"></span>同期呼び出し・ローカル I/O</span>
+              <span class="legend-item"><span class="line-sample dashed"></span>非同期ワーカー / UI Queue 通知</span>
+            </div>
+
+            <svg class="flow-svg" viewBox="0 0 740 420" role="img" aria-label="Music DL システム概念図">
+              <defs>
+                <marker id="arr-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#39d19b"></path>
+                </marker>
+                <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#5ea3ff"></path>
+                </marker>
+              </defs>
+
+              <!-- Connections -->
+              <line x1="205" y1="74" x2="268" y2="74" stroke="#39d19b" stroke-width="2" marker-end="url(#arr-ok)"></line>
+              <line x1="468" y1="74" x2="532" y2="74" stroke="#39d19b" stroke-width="2" marker-end="url(#arr-ok)"></line>
+              <line x1="368" y1="118" x2="368" y2="174" stroke="#39d19b" stroke-width="2" marker-end="url(#arr-ok)"></line>
+              <line x1="268" y1="222" x2="205" y2="222" stroke="#39d19b" stroke-width="2" marker-end="url(#arr-ok)"></line>
+              <line x1="468" y1="222" x2="532" y2="222" stroke="#5ea3ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-acc)"></line>
+              <line x1="630" y1="268" x2="630" y2="322" stroke="#5ea3ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-acc)"></line>
+              <line x1="532" y1="366" x2="468" y2="366" stroke="#39d19b" stroke-width="2" marker-end="url(#arr-ok)"></line>
+              <line x1="368" y1="322" x2="368" y2="270" stroke="#5ea3ff" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arr-acc)"></line>
+
+              <!-- Nodes -->
+              <g class="svg-node" data-node="launcher" tabindex="0" role="button" aria-label="起動境界の詳細を表示">
+                <rect x="20" y="30" width="185" height="88"></rect>
+                <text class="node-tag" x="34" y="49" fill="#39d19b">起動境界</text>
+                <text class="node-title" x="34" y="71">run.ps1 / src/main.py</text>
+                <text class="node-sub" x="34" y="90">Python 3.14・FFmpeg 確認</text>
+                <text class="node-sub" x="34" y="106">.venv 自動準備・GUI 起動</text>
+              </g>
+
+              <g class="svg-node selected" data-node="gui" tabindex="0" role="button" aria-label="ModernUI GUI 層の詳細を表示">
+                <rect x="272" y="30" width="196" height="88"></rect>
+                <text class="node-tag" x="286" y="49" fill="#5ea3ff">プレゼンテーション層</text>
+                <text class="node-title" x="286" y="71">ModernUI (src/ui)</text>
+                <text class="node-sub" x="286" y="90">UI-001〜004・Dark Theme</text>
+                <text class="node-sub" x="286" y="106">50ms 周期 _drain_ui_queue</text>
+              </g>
+
+              <g class="svg-node" data-node="config" tabindex="0" role="button" aria-label="ConfigManager 設定層の詳細を表示">
+                <rect x="536" y="30" width="184" height="88"></rect>
+                <text class="node-tag" x="550" y="49" fill="#39d19b">コア層 · 永続化</text>
+                <text class="node-title" x="550" y="71">ConfigManager</text>
+                <text class="node-sub" x="550" y="90">settings.json アトミック置換</text>
+                <text class="node-sub" x="550" y="106">破損時は既定値へ復帰</text>
+              </g>
+
+              <g class="svg-node" data-node="validation" tabindex="0" role="button" aria-label="入力検証の詳細を表示">
+                <rect x="20" y="178" width="185" height="88"></rect>
+                <text class="node-tag" x="34" y="197" fill="#edbb74">コア層 · 境界検証</text>
+                <text class="node-title" x="34" y="219">validation.py</text>
+                <text class="node-sub" x="34" y="238">単一動画 URL・list 拒否</text>
+                <text class="node-sub" x="34" y="254">保存先存在・W_OK 検証</text>
+              </g>
+
+              <g class="svg-node" data-node="service" tabindex="0" role="button" aria-label="DownloadService の詳細を表示">
+                <rect x="272" y="178" width="196" height="88"></rect>
+                <text class="node-tag" x="286" y="197" fill="#5ea3ff">コア層 · 実行制御</text>
+                <text class="node-title" x="286" y="219">DownloadService</text>
+                <text class="node-sub" x="286" y="238">Lock 排他・単一ワーカー</text>
+                <text class="node-sub" x="286" y="254">進捗計算・URL マスキング</text>
+              </g>
+
+              <g class="svg-node" data-node="ytdlp" tabindex="0" role="button" aria-label="yt-dlp と YouTube の詳細を表示">
+                <rect x="536" y="178" width="184" height="88"></rect>
+                <text class="node-tag" x="550" y="197" fill="#edbb74">外部 SDK / 通信</text>
+                <text class="node-title" x="550" y="219">yt-dlp / YouTube</text>
+                <text class="node-sub" x="550" y="238">bestaudio・noplaylist=True</text>
+                <text class="node-sub" x="550" y="254">timeout 30s / retries 3</text>
+              </g>
+
+              <g class="svg-node" data-node="ffmpeg" tabindex="0" role="button" aria-label="FFmpeg 変換と出力の詳細を表示">
+                <rect x="536" y="324" width="184" height="84"></rect>
+                <text class="node-tag" x="550" y="343" fill="#39d19b">外部バイナリ · 出力</text>
+                <text class="node-title" x="550" y="365">FFmpeg → *.mp3</text>
+                <text class="node-sub" x="550" y="384">128 / 192 / 320 kbps 変換</text>
+                <text class="node-sub" x="550" y="400">進捗 0.95 → 1.00 完了</text>
+              </g>
+
+              <g class="svg-node" data-node="queue" tabindex="0" role="button" aria-label="UI 通知キューの詳細を表示">
+                <rect x="272" y="324" width="196" height="84"></rect>
+                <text class="node-tag" x="286" y="343" fill="#5ea3ff">スレッド境界</text>
+                <text class="node-title" x="286" y="365">UI Queue (queue.Queue)</text>
+                <text class="node-sub" x="286" y="384">進捗・ログ・完了イベント</text>
+                <text class="node-sub" x="286" y="400">GUI スレッド安全更新</text>
+              </g>
+            </svg>
+          </div>
+
+          <aside class="detail-panel" aria-live="polite">
+            <div class="detail-head">
+              <h3 id="detail-title">ModernUI (src/ui)</h3>
+              <span class="badge badge-ok" id="detail-status">実装済</span>
+            </div>
+            <div class="detail-block">
+              <h4>目的</h4>
+              <p id="detail-purpose">利用者の入力・音質選択・保存先変更・進捗確認・詳細ログ閲覧を担う単一ウィンドウ GUI です。</p>
+            </div>
+            <div class="detail-block">
+              <h4>仕組みと連携</h4>
+              <p id="detail-mechanism">CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain_ui_queue() で安全に描画します。</p>
+            </div>
+            <button type="button" class="btn-ghost" id="toggle-extra" aria-expanded="false">▼ 詳細・制約と関連文書</button>
+            <div class="extra-box" id="detail-extra" hidden>
+              初期サイズ 760×720（ログ展開時 760×860）。実行中は全操作を無効化し、処理中終了時は UI-004 確認ダイアログを表示します。関連: <a href="05_UIOperationDesign.md">05_UIOperationDesign.md</a>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="chapter" id="section-3">
+        <span class="chapter-idx">CHAPTER 03</span>
+        <h2>主要機能と責務</h2>
+        <p class="chapter-intro">
+          レイヤー別に 6 つの主要コンポーネントを整理しています。フィルタボタンで絞り込み、カードをクリックして詳細を確認してください。
+        </p>
+
+        <div class="filter-bar" role="group" aria-label="レイヤーフィルタ">
+          <button type="button" class="filter-btn active" data-filter="all">すべて表示 (6)</button>
+          <button type="button" class="filter-btn" data-filter="ui">起動・UI 層 (2)</button>
+          <button type="button" class="filter-btn" data-filter="core">コア層 (3)</button>
+          <button type="button" class="filter-btn" data-filter="ext">外部連携 (1)</button>
+        </div>
+
+        <div class="func-grid" id="func-grid">
+          <button type="button" class="func-card active" data-layer="ui" data-func="launcher">
+            <span class="badge badge-ok">起動境界</span>
+            <strong>環境準備・起動 (run.ps1)</strong>
+            <span class="func-desc">Python 3.14 / FFmpeg 確認と .venv 自動準備</span>
+          </button>
+          <button type="button" class="func-card" data-layer="ui" data-func="ui">
+            <span class="badge badge-accent">UI 層</span>
+            <strong>画面・状態制御 (ModernUI)</strong>
+            <span class="func-desc">5状態遷移、進捗バー、詳細ログ自動展開</span>
+          </button>
+          <button type="button" class="func-card" data-layer="core" data-func="validation">
+            <span class="badge badge-warn">コア層</span>
+            <strong>入力境界検証 (validation.py)</strong>
+            <span class="func-desc">YouTube 単一動画 URL・空白拒否・書込権限確認</span>
+          </button>
+          <button type="button" class="func-card" data-layer="core" data-func="config">
+            <span class="badge badge-ok">コア層</span>
+            <strong>アトミック設定管理 (ConfigManager)</strong>
+            <span class="func-desc">settings.json.tmp + fsync + replace による破損防止</span>
+          </button>
+          <button type="button" class="func-card" data-layer="core" data-func="service">
+            <span class="badge badge-accent">コア層</span>
+            <strong>排他ワーカー実行 (DownloadService)</strong>
+            <span class="func-desc">Lock 排他・進捗 0.00〜0.94/0.95・URL マスク</span>
+          </button>
+          <button type="button" class="func-card" data-layer="ext" data-func="ext">
+            <span class="badge badge-warn">外部連携</span>
+            <strong>yt-dlp / FFmpeg 連携</strong>
+            <span class="func-desc">bestaudio 取得・MP3 変換・timeout 30s / retries 3</span>
+          </button>
+        </div>
+
+        <div class="func-detail" aria-live="polite">
+          <h3 id="func-detail-title">環境準備・起動 (run.ps1 / src/main.py)</h3>
+          <p id="func-detail-body">py（Python 3.14）と ffmpeg の PATH 確認を行い、未準備時のみ .venv 作成と requirements.txt 導入を実行してから python -m src.main で GUI を起動します。</p>
+        </div>
+      </section>
+
+      <section class="chapter" id="section-4">
+        <span class="chapter-idx">CHAPTER 04</span>
+        <h2>処理フロー</h2>
+        <p class="chapter-intro">
+          代表的な 3 つの実行シナリオをステップ単位で確認できます。「次へ」「前へ」または「再生」ボタンで状態遷移を追跡してください。
+        </p>
+
+        <div class="scenario-controls" role="tablist" aria-label="処理シナリオ選択">
+          <button type="button" class="scenario-tab active" data-scenario="normal">正常 MP3 保存</button>
+          <button type="button" class="scenario-tab" data-scenario="invalid">不正入力・FFmpeg 不在遮断</button>
+          <button type="button" class="scenario-tab" data-scenario="error">取得失敗と URL マスキング</button>
+        </div>
+
+        <div class="player-box">
+          <div class="player-top">
+            <span class="step-counter" id="step-counter">STEP 01 / 05</span>
+            <div class="player-btns">
+              <button type="button" class="btn-ctrl" id="btn-prev">← 前へ</button>
+              <button type="button" class="btn-ctrl" id="btn-play">▶ 再生</button>
+              <button type="button" class="btn-ctrl" id="btn-next">次へ →</button>
+            </div>
+          </div>
+          <div class="step-card" aria-live="polite">
+            <h3 id="step-title">1. URL 入力と開始操作（READY）</h3>
+            <p id="step-body">利用者が権利確認済みの YouTube 単一動画 URL を入力（または貼り付け）し、「MP3をダウンロード」または Enter を押下します。</p>
+          </div>
+          <div class="step-dots" id="step-dots"></div>
+        </div>
+      </section>
+
+      <section class="chapter" id="section-5">
+        <span class="chapter-idx">CHAPTER 05</span>
+        <h2>実装状況・制約</h2>
+        <p class="chapter-intro">
+          2026-12-05 JST 時点（根拠コミット <code>8c97688eb405c24cdf308bdad82700307f8ee9be</code>）における実装状況・検証境界・既知の制約です。
+        </p>
+
+        <div class="table-wrap">
+          <table class="std-table">
+            <thead>
+              <tr>
+                <th>領域 / 項目</th>
+                <th>状態</th>
+                <th>現在の到達点と制約</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>GUI・コア機能・<code>run.ps1</code></td>
+                <td><span class="badge badge-ok">IMPLEMENTED</span></td>
+                <td><code>ModernUI</code>、<code>DownloadService</code>、<code>ConfigManager</code>、<code>validation</code>、<code>run.ps1</code> は実装完了（機能凍結・現状維持）。空文字・空白のみの保存先拒否パッチ反映済み。</td>
+              </tr>
+              <tr>
+                <td>自動単体テスト・静的解析</td>
+                <td><span class="badge badge-accent">LOCAL VERIFIED</span></td>
+                <td><code>tests/</code> 3 ファイル（テスト関数定義 19 件・過去実績 pytest 32 ケース、Ruff / Black / Pyright 0 エラー）。GitHub Actions CI は未構成。</td>
+              </tr>
+              <tr>
+                <td>実 YouTube / FFmpeg / GUI 確認</td>
+                <td><span class="badge badge-warn">MANUAL_REQUIRED</span></td>
+                <td>自動テストはモック化しているため、実動画の MP3 生成・再生・<code>UI-004</code> 終了確認は 9 項目の手動受入チェックリストで検証する。</td>
+              </tr>
+              <tr>
+                <td>既知の実装差異・制約</td>
+                <td><span class="badge badge-warn">KNOWN_LIMITATION</span></td>
+                <td><code>/watch</code> 以外の YouTube パスは非空パスを通過させ <code>yt-dlp</code> 側で判定。Black 設定は <code>py313</code>（実行基準 Python 3.14）。処理中強制終了時の部分ファイル自動削除は非保証。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="guard-box">
+          <h3>運用・権利遵守ガードレール</h3>
+          <p style="margin:0; font-size:13.5px; color:var(--text);">
+            利用者が保存する権利・許諾を確認済みの単一動画のみを対象とし、DRM 回避・認証情報保持・プレイリスト一括取得は対象外です。
+          </p>
+        </div>
+      </section>
+
+      <section class="chapter" id="section-6">
+        <span class="chapter-idx">CHAPTER 06</span>
+        <h2>今後の方針・関連文書</h2>
+        <p class="chapter-intro">
+          主要機能は完成しており原則として現状維持（機能凍結）とします。外部仕様変更（YouTube / <code>yt-dlp</code>）や重大不具合発生時のみ最小範囲で保守対応します。
+        </p>
+
+        <div class="doc-links" aria-label="関連標準文書へのリンク">
+          <a class="doc-link-card" href="00_DocumentIndex.md">
+            <strong>00_DocumentIndex.md — 文書索引</strong>
+            <span>標準9文書の一覧、閲覧順、適用規格候補、保持資料の根拠</span>
+          </a>
+          <a class="doc-link-card" href="01_Overview.md">
+            <strong>01_Overview.md — システム概要</strong>
+            <span>目的、権利遵守原則、処理の流れ、スコープ境界、現状維持方針</span>
+          </a>
+          <a class="doc-link-card" href="02_Requirements.md">
+            <strong>02_Requirements.md — 要件定義書</strong>
+            <span>機能要件（FR-01〜10）、非機能要件（NFR-01〜10）、実装差異</span>
+          </a>
+          <a class="doc-link-card" href="03_BasicDesign.md">
+            <strong>03_BasicDesign.md — 基本設計書</strong>
+            <span>レイヤー分離、UI Queue パターン、排他制御、アトミック保存</span>
+          </a>
+          <a class="doc-link-card" href="04_DetailedDesign.md">
+            <strong>04_DetailedDesign.md — 詳細設計書</strong>
+            <span>モジュール詳細、settings.json スキーマ、進捗計算式、例外設計</span>
+          </a>
+          <a class="doc-link-card" href="05_UIOperationDesign.md">
+            <strong>05_UIOperationDesign.md — UI操作設計書</strong>
+            <span>UI-001〜004、5状態遷移、run.ps1 手順、障害対応、手動受入9項目</span>
+          </a>
+          <a class="doc-link-card" href="06_Glossary.md">
+            <strong>06_Glossary.md — 用語・定義集</strong>
+            <span>ドメイン用語、外部ツール、UI 状態、識別子、非推奨表現</span>
+          </a>
+          <a class="doc-link-card" href="07_ExternalIntegration.md">
+            <strong>07_ExternalIntegration.md — 外部サービス・API連携設計書</strong>
+            <span>YouTube・yt-dlp オプション契約、FFmpeg、タイムアウトと再試行</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const nodeDetails = {
+        launcher: {
+          title: "run.ps1 / src/main.py",
+          status: "実装済",
+          badge: "badge-ok",
+          purpose: "Windows 環境で Python 3.14 と FFmpeg を確認し、必要なときだけ .venv を自動構築して GUI を起動する入口です。",
+          mechanism: "py -3.14 と ffmpeg の PATH を検査し、customtkinter / yt_dlp 未導入時のみ requirements.txt を導入して python -m src.main を起動します。",
+          extra: "既存の .venv が利用可能な場合は再利用します。不整合時は .venv を削除して再実行します。関連: 05_UIOperationDesign.md"
+        },
+        gui: {
+          title: "ModernUI (src/ui)",
+          status: "実装済",
+          badge: "badge-ok",
+          purpose: "利用者の入力・音質選択・保存先変更・進捗確認・詳細ログ閲覧を担う単一ウィンドウ GUI です。",
+          mechanism: "CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain_ui_queue() で安全に描画します。",
+          extra: "初期サイズ 760×720（ログ展開時 760×860）。実行中は全操作を無効化し、処理中終了時は UI-004 確認ダイアログを表示します。関連: 05_UIOperationDesign.md"
+        },
+        config: {
+          title: "ConfigManager (src/core/config.py)",
+          status: "実装済",
+          badge: "badge-ok",
+          purpose: "save_dir と bitrate（128/192/320）を不変データクラス AppConfig として検証し、settings.json へ安全に永続化します。",
+          mechanism: "settings.json.tmp へ UTF-8 書込・flush・os.fsync した後に Path.replace() でアトミック置換します。破損・型不正時は既定値へ自動フォールバックします。",
+          extra: "未知キーは無視し、保存失敗時は残存 .tmp を削除して ConfigurationError を送出します。関連: 04_DetailedDesign.md"
+        },
+        validation: {
+          title: "validation.py (src/core/validation.py)",
+          status: "実装済",
+          badge: "badge-warn",
+          purpose: "未信頼の URL と保存先パスを処理開始前に検証し、不正入力やプレイリスト URL をローカル境界で遮断します。",
+          mechanism: "youtube.com / youtu.be ドメイン検証、list クエリ拒否、/watch の v 必須化、空白のみ保存先の Path 解釈前拒否、exists / is_dir / os.W_OK 検証を実行します。",
+          extra: "/watch 以外の YouTube パスは非空パスを通過させ yt-dlp 側で判定する既知の許容差があります。関連: 02_Requirements.md / 04_DetailedDesign.md"
+        },
+        service: {
+          title: "DownloadService (src/core/download_service.py)",
+          status: "実装済",
+          badge: "badge-ok",
+          purpose: "単一ジョブ排他制御、FFmpeg 確認、ワーカースレッド管理、進捗計算、エラー URL マスキングを一元管理します。",
+          mechanism: "threading.Lock 下で _is_running を管理し、daemon=True の music-dl-worker スレッドを起動。_safe_error_message() で URL を [URL] に置換します。",
+          extra: "ydl_factory と executable_finder を DI 可能にしており、外部通信なしで単体テストを実行できます。関連: 04_DetailedDesign.md"
+        },
+        ytdlp: {
+          title: "yt-dlp SDK / YouTube",
+          status: "外部連携",
+          badge: "badge-warn",
+          purpose: "YouTube の単一動画から最良音声ストリームを取得し、後処理として FFmpeg 変換を呼び出します。",
+          mechanism: "format='bestaudio/best', noplaylist=True, socket_timeout=30, retries=3, fragment_retries=3 で動作し、認証情報や Cookie は送信しません。",
+          extra: "requirements.txt で yt-dlp==2026.3.17 に固定。YouTube 仕様変更時は明示依頼に基づき更新します。関連: 07_ExternalIntegration.md"
+        },
+        ffmpeg: {
+          title: "FFmpeg → *.mp3 出力",
+          status: "外部バイナリ",
+          badge: "badge-ok",
+          purpose: "yt-dlp が取得した音声ストリームを選択ビットレート（128 / 192 / 320 kbps）の MP3 ファイルへ変換します。",
+          mechanism: "起動時・開始時に shutil.which('ffmpeg') で存在確認し、取得完了（進捗 0.95）後に FFmpegExtractAudio 後処理で MP3 を出力します。",
+          extra: "FFmpeg が PATH に存在しない場合、開始ボタンは無効化されネットワーク通信は行われません。関連: 07_ExternalIntegration.md"
+        },
+        queue: {
+          title: "UI Queue (queue.Queue)",
+          status: "実装済",
+          badge: "badge-accent",
+          purpose: "スレッドセーフでない CustomTkinter ウィジェットを保護するため、ワーカーと GUI スレッド間の通知境界を担います。",
+          mechanism: "on_progress / on_log / on_finish の各コールバックを ModernUI._post_ui() でキューへ積み、メインスレッドが 50ms 周期で取り出します。",
+          extra: "これによりダウンロード・変換中もウィンドウ移動やログ開閉の応答性が維持されます。関連: 03_BasicDesign.md"
+        }
+      };
+
+      const funcDetails = {
+        launcher: {
+          title: "環境準備・起動 (run.ps1 / src/main.py)",
+          body: "py（Python 3.14）と ffmpeg の PATH 確認を行い、未準備時のみ .venv 作成と requirements.txt 導入を実行してから python -m src.main で GUI を起動します。"
+        },
+        ui: {
+          title: "画面・状態制御 (ModernUI / Theme)",
+          body: "UI-001〜UI-004 と 5 つの状態（READY / WORKING / DONE / CHECK / ERROR）を管理し、実行中ロック・完了時 URL クリア・エラー時詳細ログ自動展開を行います。"
+        },
+        validation: {
+          title: "入力境界検証 (src/core/validation.py)",
+          body: "validate_youtube_url() でスキーム・YouTube ホスト・list 拒否を検証し、validate_output_directory() で空文字/空白拒否・存在・ディレクトリ・書き込み権限（os.W_OK）を検証します。"
+        },
+        config: {
+          title: "アトミック設定管理 (AppConfig / ConfigManager)",
+          body: "不変データクラス AppConfig で save_dir と bitrate を検証し、settings.json.tmp への書込・flush・os.fsync・Path.replace() により設定ファイルの破損を防ぎます。"
+        },
+        service: {
+          title: "排他ワーカー実行 (DownloadService)",
+          body: "Lock 下で単一実行を保証し、ダウンロード中 0.00〜0.94・変換中 0.95・完了 1.00 の進捗を通知。例外メッセージは _safe_error_message() で URL を [URL] へマスクします。"
+        },
+        ext: {
+          title: "yt-dlp / FFmpeg 外部連携",
+          body: "bestaudio/best・noplaylist=True・FFmpegExtractAudio（mp3）・socket_timeout=30・retries=3・fragment_retries=3 の契約で実行し、テスト時は FakeDownloader へ差し替えます。"
+        }
+      };
+
+      const scenarios = {
+        normal: [
+          { title: "1. URL 入力と開始操作（READY）", body: "利用者が権利確認済みの YouTube 単一動画 URL を入力（または貼り付け）し、「MP3をダウンロード」または Enter を押下します。" },
+          { title: "2. 境界検証と排他ロック獲得（WORKING）", body: "validation.py が URL・保存先・書込権限を検証し、FFmpeg 確認後に DownloadService が Lock 下で _is_running = True として単一ワーカーを起動します。GUI 操作はロックされます。" },
+          { title: "3. 音声ストリーム取得（進捗 0.00 → 0.94）", body: "music-dl-worker が yt-dlp を実行し、progress_hook からバイト進捗と残り時間を UI Queue 経由（50ms 周期）で進捗バーへ反映します。" },
+          { title: "4. FFmpeg による MP3 変換（進捗 0.95）", body: "取得完了（status='finished'）で進捗 0.95・変換中表示へ切り替わり、FFmpegExtractAudio が選択ビットレート（128/192/320 kbps）の MP3 を生成します。" },
+          { title: "5. 完了通知と操作復帰（DONE / 進捗 1.00）", body: "サニタイズ済みタイトルを完了ログへ出力し、finally で _is_running = False に復帰。GUI は進捗 1.00・状態 DONE・URL 欄クリア・全操作再有効化を行います。" }
+        ],
+        invalid: [
+          { title: "1. 不正入力または FFmpeg 不在の検知", body: "空 URL、YouTube 以外のドメイン、list= を含むプレイリスト URL、空/書込不可の保存先、または PATH 上の FFmpeg 不在を検知します。" },
+          { title: "2. ローカル境界での即時遮断", body: "InputValidationError または RuntimeError を送出し、ネットワーク通信やワーカースレッドの起動を一切行いません。" },
+          { title: "3. エラー状態表示と操作保護（ERROR）", body: "ステータスを ERROR にして理由を表示します。起動時 FFmpeg 不在時は開始ボタンを無効化し、実行時入力エラー時は詳細ログを自動展開して再入力を促します。" }
+        ],
+        error: [
+          { title: "1. 取得・変換中の外部障害発生", body: "動画の非公開・地域制限・回線切断・リトライ上限（retries=3 / timeout 30s）超過などにより yt-dlp / FFmpeg が例外を送出します。" },
+          { title: "2. URL マスキングと安全なログ記録", body: "_download_worker() が例外を捕捉し、_safe_error_message() でメッセージ内の http(s)://... を [URL] に置換・最大 300 文字へ整形して UI Queue へ送ります。" },
+          { title: "3. 排他解除と詳細ログ自動展開（ERROR）", body: "finally 節で _is_running = False を確実に解放し、GUI は全コントロールを再有効化したうえで詳細ログパネル（UI-003）を自動展開します。" }
+        ]
+      };
+
+      const nodes = document.querySelectorAll(".svg-node");
+      const detailTitle = document.getElementById("detail-title");
+      const detailStatus = document.getElementById("detail-status");
+      const detailPurpose = document.getElementById("detail-purpose");
+      const detailMechanism = document.getElementById("detail-mechanism");
+      const detailExtra = document.getElementById("detail-extra");
+      const toggleExtra = document.getElementById("toggle-extra");
+
+      function selectNode(key) {
+        const d = nodeDetails[key];
+        if (!d) return;
+        nodes.forEach((n) => n.classList.toggle("selected", n.dataset.node === key));
+        detailTitle.textContent = d.title;
+        detailStatus.textContent = d.status;
+        detailStatus.className = "badge " + d.badge;
+        detailPurpose.textContent = d.purpose;
+        detailMechanism.textContent = d.mechanism;
+        detailExtra.textContent = d.extra;
+      }
+
+      nodes.forEach((n) => {
+        n.addEventListener("click", () => selectNode(n.dataset.node));
+        n.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectNode(n.dataset.node);
+          }
+        });
+      });
+
+      toggleExtra.addEventListener("click", () => {
+        const expanded = toggleExtra.getAttribute("aria-expanded") === "true";
+        toggleExtra.setAttribute("aria-expanded", String(!expanded));
+        detailExtra.hidden = expanded;
+        toggleExtra.textContent = expanded ? "▼ 詳細・制約と関連文書" : "▲ 詳細・制約と関連文書を閉じる";
+      });
+
+      const filterBtns = document.querySelectorAll(".filter-btn");
+      const funcCards = document.querySelectorAll(".func-card");
+      const funcTitle = document.getElementById("func-detail-title");
+      const funcBody = document.getElementById("func-detail-body");
+
+      function selectFunc(key) {
+        const f = funcDetails[key];
+        if (!f) return;
+        funcCards.forEach((c) => c.classList.toggle("active", c.dataset.func === key));
+        funcTitle.textContent = f.title;
+        funcBody.textContent = f.body;
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.filter;
+          filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+          let firstVisible = null;
+          funcCards.forEach((card) => {
+            const visible = target === "all" || card.dataset.layer === target;
+            card.style.display = visible ? "flex" : "none";
+            if (visible && !firstVisible) firstVisible = card;
+          });
+          if (firstVisible) selectFunc(firstVisible.dataset.func);
+        });
+      });
+
+      funcCards.forEach((card) => {
+        card.addEventListener("click", () => selectFunc(card.dataset.func));
+      });
+
+      let currentScenario = "normal";
+      let currentStep = 0;
+      let timerId = null;
+
+      const scenarioTabs = document.querySelectorAll(".scenario-tab");
+      const stepCounter = document.getElementById("step-counter");
+      const stepTitle = document.getElementById("step-title");
+      const stepBody = document.getElementById("step-body");
+      const stepDots = document.getElementById("step-dots");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnPlay = document.getElementById("btn-play");
+
+      function stopPlay() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+          btnPlay.textContent = "▶ 再生";
+        }
+      }
+
+      function renderStep() {
+        const list = scenarios[currentScenario];
+        const s = list[currentStep];
+        stepCounter.textContent = "STEP " + String(currentStep + 1).padStart(2, "0") + " / " + String(list.length).padStart(2, "0");
+        stepTitle.textContent = s.title;
+        stepBody.textContent = s.body;
+        stepDots.innerHTML = "";
+        list.forEach((_, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "step-dot" + (idx === currentStep ? " active" : "");
+          b.textContent = "Step " + (idx + 1);
+          b.addEventListener("click", () => {
+            stopPlay();
+            currentStep = idx;
+            renderStep();
+          });
+          stepDots.appendChild(b);
+        });
+      }
+
+      scenarioTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          stopPlay();
+          currentScenario = tab.dataset.scenario;
+          currentStep = 0;
+          scenarioTabs.forEach((t) => t.classList.toggle("active", t === tab));
+          renderStep();
+        });
+      });
+
+      btnPrev.addEventListener("click", () => {
+        stopPlay();
+        const len = scenarios[currentScenario].length;
+        currentStep = (currentStep - 1 + len) % len;
+        renderStep();
+      });
+
+      btnNext.addEventListener("click", () => {
+        stopPlay();
+        const len = scenarios[currentScenario].length;
+        currentStep = (currentStep + 1) % len;
+        renderStep();
+      });
+
+      btnPlay.addEventListener("click", () => {
+        if (timerId !== null) {
+          stopPlay();
+          return;
+        }
+        btnPlay.textContent = "⏸ 一時停止";
+        timerId = setInterval(() => {
+          const len = scenarios[currentScenario].length;
+          currentStep = (currentStep + 1) % len;
+          renderStep();
+        }, 1800);
+      });
+
+      const navLinks = document.querySelectorAll(".nav-link");
+      navLinks.forEach((link) => {
+        link.addEventListener("click", () => {
+          navLinks.forEach((l) => l.classList.toggle("active", l === link));
+        });
+      });
+
+      renderStep();
+    })();
+  </script>
+</body>
+</html>

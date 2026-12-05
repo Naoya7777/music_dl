@@ -1,6 +1,6 @@
 # music_dl Project Status
 
-Updated: 2026-10-17 JST (documentation migration). Baseline: `92fa05eb7fd79955aa8617ac07cf1a22675839fc`. Current HEAD/index/worktree: query Git.
+Updated: 2026-12-05 JST (standard 9-document refresh, CANDIDATE). Baseline: `8c97688eb405c24cdf308bdad82700307f8ee9be`. Current HEAD/index/worktree: query Git.
 
 ## Current Phase
 
@@ -26,8 +26,8 @@ Updated: 2026-10-17 JST (documentation migration). Baseline: `92fa05eb7fd79955aa
 
 DevNexus 9353c935b396e6ff5b03bdbb8e6d349fb5f475c2のAPPROVED Decision。Work music-directory-review-transport-recovery-fe1c2a3d68fb481dbe504af0dead5168、patch SHA-256 1248ec36258e1d34fc94d006e10b57ddafd4d76a0f629b8fafca0631223e7cb3。
 
-- [Source 1](../.docs/ProjectContext.md)
-- [Source 2](../.docs/Architecture.md)
+- [Source 1](../.docs/02_Requirements.md)
+- [Source 2](../.docs/03_BasicDesign.md)
 - [Source 3](../../DevNexus/.docs/evidence/music-directory-recovery-20261016/validated/decision.json)
 - [Source 4](../../DevNexus/.docs/evidence/music-directory-recovery-20261016/README.md)
 
