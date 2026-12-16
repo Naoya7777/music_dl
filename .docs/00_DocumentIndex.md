@@ -30,7 +30,7 @@ Music DL（`music_dl`）の要件・設計・操作・外部連携に関する�
 開発の現在地、実装コード、共通規約の正本は各原本に置く。
 
 - 現行の進捗・過去 Decision: [ProjectStatus](../.codex/ProjectStatus.md)
-- 共通規約・制作指示（共通5文書）: `.agents/MasterPrompt.md`, `.agents/ParentAgent.md`, `.agents/ChildAgent.md`, `.agents/DocumentationRefresh.md`, `.agents/InteractiveHtmlDocumentation.md`
+- [共通規程 第1.1版（全5文書）](../.agents/AGENTS.md)
 - プロジェクト固有運用手順・クイックスタート: [`.codex/AGENTS.md`](../.codex/AGENTS.md), [README](../README.md)
 - 実装・テスト正本: `src/`, `tests/`, `run.ps1`, `pyproject.toml`
 
@@ -50,8 +50,8 @@ Music DL（`music_dl`）の要件・設計・操作・外部連携に関する�
 
 | 項目 | 内容 |
 | --- | --- |
-| 適用候補規格 | `DN-DEV-STD 1.0.0`（正本: DevNexus `.agents/standards/README.md`・適用候補記録: [standard-adoption.json](standard-adoption.json)） |
-| 準拠制作指示 | [ドキュメント整理・刷新指示 v9.1](../.agents/DocumentationRefresh.md)、[インタラクティブシステム図解制作指示 v3.1](../.agents/InteractiveHtmlDocumentation.md) |
+| 適用候補規格 | `DN-DEV-STD 1.0.0`（規格の参照先は適用記録の固定版を参照・適用候補記録: [standard-adoption.json](standard-adoption.json)） |
+| 制作時の旧指示（廃止） | ドキュメント整理・刷新指示 v9.1、インタラクティブシステム図解制作指示 v3.1 |
 | 適用状態 | `CANDIDATE`（標準9文書ゼロベース刷新候補。正式発効は Human の実物確認・承認後に確定） |
 
 ### 変更履歴
