@@ -1,26 +1,26 @@
 # music_dl Project Status
 
-Updated: 2026-12-05 JST (standard 9-document refresh, CANDIDATE). Baseline: `8c97688eb405c24cdf308bdad82700307f8ee9be`. Current HEAD/index/worktree: query Git.
+Updated: 2026-12-16 JST. Baseline: `94a38e5`. Current HEAD/index/worktree: query Git.
 
 ## Current Phase
 
-2026-10-16承認patchを元Projectへ反映済み。空文字・空白のみの保存先をPath解釈前に拒否。今回の修正に追加未解決事項なし。
+現状維持。動画1本の入力から保存完了までを修正。デスクトップ起動と保存設定を維持。
 
 ## Current Work
 
-文書標準化を適用。製品の完了判定とは別。実行中processの有無はNOT_VERIFIED。
+開始時の URL 検証を DownloadService に集約。変換結果が指定先直下の空でない MP3 1件の場合のみ成功。README と画面見出しを短縮。
 
 ## Blockers
 
-既存URL厳密性、GUI、実YouTube/FFmpeg/MP3再生などの制約・未検証は履歴第3節を維持。TEMP実行ログの恒久保存は保証しない。
+実画面・実 YouTube・FFmpeg 変換・再生は未確認。既存同名ファイルと新規生成の区別、音声の復号は判定しない。Black の対象は py313。標準文書は引き続き CANDIDATE。
 
 ## Next Task
 
-現状維持。追加開発は別の明示依頼待ち。
+許諾確認済み動画の指定と実行指示がある場合に [手動受入](../.docs/05_UIOperationDesign.md) を実施。
 
 ## Verification
 
-過去2026-10-16元Project: 独立保存先11項目、pytest32、Ruff、Black11ファイル、Pyright0、scope/protected/diff PASS。再dispatch0。
+既存 .venv、個別の一時ディレクトリで pytest 32 → 58 件合格。Ruff、Black、Pyright 合格。対象外8例の通過 8 → 0、保存結果なし4例の成功 4 → 0。模擬画面操作4例、固定シード1216で合成した動画ID 100件と過長100件を確認。独立静的レビュー指摘を修正し再確認済み。トークン使用量 UNKNOWN。
 
 ## Last Decision
 

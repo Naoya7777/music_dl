@@ -5,8 +5,8 @@
 | 文書ID | DOC-02 |
 | 文書名 | 要件定義書 |
 | 対象プロジェクト | music_dl |
-| 版 | 1.0.0 |
-| 最終更新日 | 2026-12-05 |
+| 版 | 1.0.1 |
+| 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
 | 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
 | 管理責任者 | music_dl Maintainer |
@@ -45,14 +45,14 @@
 
 | 要件ID | 要件名 | 受入条件 | 優先度 | 実装・検証状況 | 参照先 |
 | --- | --- | --- | --- | --- | --- |
-| FR-01 | 単一動画 URL の入力 | URL 入力欄への手入力および「貼り付け」ボタンによるクリップボード貼り付けの両方が利用できること。 | 必須 | 実装済（単体検証済） | `src/ui/app_window.py`, `tests/test_validation.py` |
+| FR-01 | 単一動画 URL の入力 | URL 入力欄への手入力および「貼り付け」ボタンによるクリップボード貼り付けの両方が利用できること。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, `tests/test_validation.py` |
 | FR-02 | 音声取得と MP3 変換 | 有効な YouTube 単一動画 URL から音声を取得し、指定保存先に再生可能な MP3 ファイルを生成できること。 | 必須 | 実装済（モック単体検証済・実動画再生は手動受入） | `src/core/download_service.py`, `tests/test_download_service.py` |
 | FR-03 | 音声ビットレート選択 | `128` / `192` / `320` kbps の3段階から音質を選択でき、FFmpeg 変換設定（`preferredquality`）へ反映されること。 | 必須 | 実装済（単体検証済） | `src/core/config.py`, `src/core/download_service.py` |
-| FR-04 | 保存先フォルダの選択 | フォルダ選択ダイアログから、存在し書き込み可能な保存先ディレクトリを指定できること。 | 必須 | 実装済（単体検証済） | `src/ui/app_window.py`, `src/core/validation.py` |
+| FR-04 | 保存先フォルダの選択 | フォルダ選択ダイアログから、存在し書き込み可能な保存先ディレクトリを指定できること。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, `src/core/validation.py` |
 | FR-05 | 設定の永続化と復元 | 選択した保存先フォルダとビットレートを `settings.json` に保存し、次回起動時に自動復元できること。 | 必須 | 実装済（単体検証済） | `src/core/config.py`, `tests/test_config.py` |
-| FR-06 | 処理状況とログの表示 | `READY` / `WORKING` / `DONE` / `CHECK` / `ERROR` の状態、進捗バー、および画面内詳細ログを表示できること。 | 必須 | 実装済（単体検証済） | `src/ui/app_window.py`, [05_UIOperationDesign.md](05_UIOperationDesign.md) |
+| FR-06 | 処理状況とログの表示 | `READY` / `WORKING` / `DONE` / `CHECK` / `ERROR` の状態、進捗バー、および画面内詳細ログを表示できること。指定先に空でない MP3 が1件確認できた場合だけ `DONE` とする。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, [05_UIOperationDesign.md](05_UIOperationDesign.md) |
 | FR-07 | 重複実行の防止 | ダウンロード・変換処理の実行中は 2 件目の処理開始を拒否し、入力・開始操作を無効化すること。 | 必須 | 実装済（単体検証済） | `src/core/download_service.py` (`is_running`) |
-| FR-08 | 不正入力・対象外の拒否 | 空 URL、YouTube 以外のドメイン、`list` パラメータを含むプレイリスト URL、空文字/空白のみ/存在しない/書き込み不可の保存先を開始前に拒否すること。 | 必須 | 一部実装差異あり（§8 参照） | `src/core/validation.py`, `tests/test_validation.py` |
+| FR-08 | 不正入力・対象外の拒否 | 空 URL、YouTube 以外のドメイン、`list` パラメータを含むプレイリスト URL、空文字/空白のみ/存在しない/書き込み不可の保存先を開始前に拒否すること。 | 必須 | 形式検証済み（§8 参照） | `src/core/validation.py`, `tests/test_validation.py` |
 | FR-09 | 単一スクリプト起動 | `run.ps1` の実行により、Python/FFmpeg 確認、`.venv` 作成、依存導入を経てアプリを起動できること。 | 必須 | 実装済（手動確認対象） | `run.ps1`, `src/main.py` |
 | FR-10 | FFmpeg 不在時の事前通知 | FFmpeg が `PATH` 上に見つからない場合、画面に理由を表示してダウンロード開始を防止すること。 | 必須 | 実装済（単体検証済） | `src/core/download_service.py` (`validate_environment`) |
 
@@ -96,7 +96,7 @@
 
 | 項目 | 現行実装の挙動 | 影響と扱い |
 | --- | --- | --- |
-| URL 形式検証の許容範囲（`FR-08`） | `validate_youtube_url()` は `/watch` パスの場合に非空の `v` クエリを必須とする一方、それ以外のパス（`/shorts/...` やチャンネルページ等）では非空パスであれば通過させる。 | 動画以外の YouTube ページ URL は `yt-dlp` 実行段階でエラーとなる。現状維持方針のもと既知の仕様差異として管理する。 |
+| URL 形式検証の範囲（`FR-08`） | [詳細設計](04_DetailedDesign.md) の単一動画形式だけを受け付ける。 | 動画の存在や公開状態は取得時に判明する。 |
 | `pyproject.toml` の Black 対象バージョン差異 | `pyproject.toml` で Black は `target-version = ["py313"]`、Ruff/Pyright は `py314` を指定している。 | 実行基準は Python 3.14 であり、差分は `.codex/ProjectStatus.md` で未解決事項として管理する。 |
 | `run.ps1` の既存 `.venv` 再利用 | `.venv` が存在し `customtkinter` と `yt_dlp` がインポート可能な場合、Python マイナー版や固定バージョンの厳密一致を再検査しない。 | 環境不整合が疑われる場合は `.venv` を削除して再作成する。 |
 

@@ -1022,7 +1022,7 @@
               <tr>
                 <td>自動単体テスト・静的解析</td>
                 <td><span class="badge badge-accent">LOCAL VERIFIED</span></td>
-                <td><code>tests/</code> 3 ファイル（テスト関数定義 19 件・過去実績 pytest 32 ケース、Ruff / Black / Pyright 0 エラー）。GitHub Actions CI は未構成。</td>
+                <td><code>tests/</code> 3 ファイル（検証結果は ProjectStatus を参照）。GitHub Actions CI は未構成。</td>
               </tr>
               <tr>
                 <td>実 YouTube / FFmpeg / GUI 確認</td>
@@ -1032,7 +1032,7 @@
               <tr>
                 <td>既知の実装差異・制約</td>
                 <td><span class="badge badge-warn">KNOWN_LIMITATION</span></td>
-                <td><code>/watch</code> 以外の YouTube パスは非空パスを通過させ <code>yt-dlp</code> 側で判定。Black 設定は <code>py313</code>（実行基準 Python 3.14）。処理中強制終了時の部分ファイル自動削除は非保証。</td>
+                <td>動画の存在は取得時に確認。Black 設定は <code>py313</code>（実行基準 Python 3.14）。処理中強制終了時の部分ファイル自動削除は非保証。</td>
               </tr>
             </tbody>
           </table>
@@ -1124,7 +1124,7 @@
           badge: "badge-warn",
           purpose: "未信頼の URL と保存先パスを処理開始前に検証し、不正入力やプレイリスト URL をローカル境界で遮断します。",
           mechanism: "youtube.com / youtu.be ドメイン検証、list クエリ拒否、/watch の v 必須化、空白のみ保存先の Path 解釈前拒否、exists / is_dir / os.W_OK 検証を実行します。",
-          extra: "/watch 以外の YouTube パスは非空パスを通過させ yt-dlp 側で判定する既知の許容差があります。関連: 02_Requirements.md / 04_DetailedDesign.md"
+          extra: "単一動画の URL 形式を開始前に確認します。動画の存在は取得時に判明します。関連: 02_Requirements.md / 04_DetailedDesign.md"
         },
         service: {
           title: "DownloadService (src/core/download_service.py)",
@@ -1193,7 +1193,7 @@
           { title: "2. 境界検証と排他ロック獲得（WORKING）", body: "validation.py が URL・保存先・書込権限を検証し、FFmpeg 確認後に DownloadService が Lock 下で _is_running = True として単一ワーカーを起動します。GUI 操作はロックされます。" },
           { title: "3. 音声ストリーム取得（進捗 0.00 → 0.94）", body: "music-dl-worker が yt-dlp を実行し、progress_hook からバイト進捗と残り時間を UI Queue 経由（50ms 周期）で進捗バーへ反映します。" },
           { title: "4. FFmpeg による MP3 変換（進捗 0.95）", body: "取得完了（status='finished'）で進捗 0.95・変換中表示へ切り替わり、FFmpegExtractAudio が選択ビットレート（128/192/320 kbps）の MP3 を生成します。" },
-          { title: "5. 完了通知と操作復帰（DONE / 進捗 1.00）", body: "サニタイズ済みタイトルを完了ログへ出力し、finally で _is_running = False に復帰。GUI は進捗 1.00・状態 DONE・URL 欄クリア・全操作再有効化を行います。" }
+          { title: "5. 完了通知と操作復帰（DONE / 進捗 1.00）", body: "指定先に空でない MP3 が1件あることを確認し、完了を記録します。GUI は進捗 1.00・状態 DONE・URL 欄クリア・全操作再有効化を行います。" }
         ],
         invalid: [
           { title: "1. 不正入力または FFmpeg 不在の検知", body: "空 URL、YouTube 以外のドメイン、list= を含むプレイリスト URL、空/書込不可の保存先、または PATH 上の FFmpeg 不在を検知します。" },

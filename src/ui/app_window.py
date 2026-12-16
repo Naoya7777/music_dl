@@ -13,7 +13,7 @@ import customtkinter as ctk
 
 from ..core.config import SUPPORTED_BITRATES, AppConfig, ConfigManager, ConfigurationError
 from ..core.download_service import DownloadService
-from ..core.validation import InputValidationError, validate_youtube_url
+from ..core.validation import InputValidationError
 from .theme import Theme
 
 _POLL_INTERVAL_MS: Final = 50
@@ -37,7 +37,7 @@ class ModernUI(ctk.CTk):
         self._logs_visible = False
 
         self.url_var = ctk.StringVar()
-        self.status_var = ctk.StringVar(value="URLを入力して開始してください")
+        self.status_var = ctk.StringVar(value="動画のURLを貼り付けてください")
         self.path_var = ctk.StringVar(value=self._display_path(self.config.save_dir))
 
         self._configure_window()
@@ -62,56 +62,13 @@ class ModernUI(ctk.CTk):
         shell.grid_columnconfigure(0, weight=1)
         shell.grid_rowconfigure(4, weight=1)
 
-        self._build_header(shell)
+        ctk.CTkLabel(shell, text="Music DL", font=Theme.FONT_HERO, text_color=Theme.TEXT).grid(
+            row=0, column=0, pady=(0, 18), sticky="w"
+        )
         self._build_download_card(shell)
         self._build_status_card(shell)
         self._build_settings_row(shell)
         self._build_log_panel(shell)
-
-    def _build_header(self, parent: ctk.CTkFrame) -> None:
-        header = ctk.CTkFrame(parent, fg_color="transparent")
-        header.grid(row=0, column=0, pady=(0, 22), sticky="ew")
-        header.grid_columnconfigure(1, weight=1)
-
-        mark = ctk.CTkFrame(
-            header,
-            width=52,
-            height=52,
-            corner_radius=16,
-            fg_color=Theme.PRIMARY,
-        )
-        mark.grid(row=0, column=0, rowspan=2, padx=(0, 15))
-        mark.grid_propagate(False)
-        ctk.CTkLabel(
-            mark,
-            text="M",
-            font=("Segoe UI Variable Display", 22, "bold"),
-            text_color="#FFFFFF",
-        ).place(relx=0.5, rely=0.5, anchor="center")
-
-        ctk.CTkLabel(
-            header,
-            text="Music DL",
-            font=Theme.FONT_HERO,
-            text_color=Theme.TEXT,
-        ).grid(row=0, column=1, sticky="sw")
-        ctk.CTkLabel(
-            header,
-            text="YouTube audio · clean, focused, local",
-            font=Theme.FONT_SMALL,
-            text_color=Theme.TEXT_SECONDARY,
-        ).grid(row=1, column=1, sticky="nw")
-
-        badge = ctk.CTkLabel(
-            header,
-            text="  MP3  ",
-            height=28,
-            corner_radius=14,
-            fg_color=Theme.SUCCESS_BG,
-            text_color=Theme.ACCENT,
-            font=Theme.FONT_LABEL,
-        )
-        badge.grid(row=0, column=2, rowspan=2, sticky="e")
 
     def _build_download_card(self, parent: ctk.CTkFrame) -> None:
         card = self._card(parent)
@@ -120,9 +77,9 @@ class ModernUI(ctk.CTk):
 
         ctk.CTkLabel(
             card,
-            text="VIDEO URL",
-            font=Theme.FONT_LABEL,
-            text_color=Theme.TEXT_MUTED,
+            text="YouTube の動画 URL",
+            font=Theme.FONT_BODY_BOLD,
+            text_color=Theme.TEXT_SECONDARY,
         ).grid(row=0, column=0, padx=22, pady=(20, 8), sticky="w")
 
         input_row = ctk.CTkFrame(card, fg_color="transparent")
@@ -339,7 +296,7 @@ class ModernUI(ctk.CTk):
             return
         if text:
             self.url_var.set(text)
-            self._show_status("URLを貼り付けました", "ready")
+            self._show_status("Enter キーでも保存を開始できます", "ready")
 
     def _change_directory(self) -> None:
         selected = filedialog.askdirectory(initialdir=self.config.save_dir, parent=self)
@@ -371,9 +328,8 @@ class ModernUI(ctk.CTk):
         if self.downloader.is_running:
             return
         try:
-            url = validate_youtube_url(self.url_var.get())
             started = self.downloader.run_download(
-                url=url,
+                url=self.url_var.get(),
                 config=self.config,
                 progress_callback=lambda value, message: self._post_ui(
                     self._on_progress, value, message

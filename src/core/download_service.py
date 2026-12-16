@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import stat
 import threading
 from collections.abc import Callable, Mapping
 from pathlib import Path
@@ -130,6 +131,8 @@ class DownloadService:
             options = self._build_options(output_directory, config, progress_callback)
             with self._ydl_factory(options) as downloader:
                 info = downloader.extract_info(url, download=True)
+            if not self._has_mp3(info, output_directory):
+                raise RuntimeError("保存先に変換後の MP3 を確認できませんでした。")
             title = self._safe_title(info)
             log_callback(f"保存が完了しました: {title}", "success")
             success = True
@@ -141,6 +144,23 @@ class DownloadService:
             with self._state_lock:
                 self._is_running = False
             finish_callback(success, finish_message)
+
+    @staticmethod
+    def _has_mp3(info: Any, directory: Path) -> bool:
+        # yt-dlp reports the final path after conversion on the downloaded format.
+        match info:
+            case {"requested_downloads": [{"filepath": str(filename)}]}:
+                path = Path(filename)
+            case _:
+                return False
+        try:
+            if path.suffix.lower() != ".mp3" or path.resolve().parent != directory:
+                return False
+            metadata = path.stat(follow_symlinks=False)
+            return stat.S_ISREG(metadata.st_mode) and metadata.st_size > 0
+        except (OSError, ValueError):
+            # Keep the user's local path out of the error log.
+            return False
 
     @staticmethod
     def _build_options(

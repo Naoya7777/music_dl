@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
+
+import pytest
 
 from src.core.config import AppConfig
 from src.core.download_service import DownloadService
@@ -22,7 +26,7 @@ class FakeDownloader:
         blocker: threading.Event | None = None,
     ) -> None:
         self.options = options
-        self.result = result or {"title": "Test Song"}
+        self.result = result if result is not None else {"title": "Test Song"}
         self.error = error
         self.blocker = blocker
         self.calls: list[tuple[str, bool]] = []
@@ -54,7 +58,8 @@ def test_successful_download_builds_expected_options(tmp_path: Path) -> None:
     created: list[FakeDownloader] = []
 
     def factory(options: dict[str, Any]) -> FakeDownloader:
-        downloader = FakeDownloader(options)
+        result = {"requested_downloads": [{"filepath": str(tmp_path / "song.mp3")}]}
+        downloader = FakeDownloader(options, result=result)
         created.append(downloader)
         return downloader
 
@@ -63,23 +68,71 @@ def test_successful_download_builds_expected_options(tmp_path: Path) -> None:
     logs: list[tuple[str, str]] = []
     finishes: list[tuple[bool, str]] = []
 
-    started = service.run_download(
-        "https://www.youtube.com/watch?v=abc123",
-        AppConfig(save_dir=str(tmp_path), bitrate="320"),
-        lambda value, message: progress.append((value, message)),
-        lambda message, level: logs.append((message, level)),
-        lambda success, message: finishes.append((success, message)),
-    )
+    # Supply metadata for the expected output without creating any audio files.
+    real_stat = Path.stat
 
-    assert started
-    assert service.wait(timeout=2)
+    def fake_stat(path: Path, **kwargs: Any) -> Any:
+        return real_stat(Path(__file__) if path == tmp_path / "song.mp3" else path, **kwargs)
+
+    with patch.object(Path, "stat", fake_stat):
+        started = service.run_download(
+            "https://www.youtube.com/watch?v=abc123_-XYZ",
+            AppConfig(save_dir=str(tmp_path), bitrate="320"),
+            lambda value, message: progress.append((value, message)),
+            lambda message, level: logs.append((message, level)),
+            lambda success, message: finishes.append((success, message)),
+        )
+
+        assert started
+        assert service.wait(timeout=2)
     assert not service.is_running
     assert finishes == [(True, "MP3 の保存が完了しました。")]
-    assert created[0].calls == [("https://www.youtube.com/watch?v=abc123", True)]
+    assert created[0].calls == [("https://www.youtube.com/watch?v=abc123_-XYZ", True)]
     assert created[0].options["noplaylist"] is True
     assert created[0].options["socket_timeout"] == 30
     assert created[0].options["postprocessors"][0]["preferredquality"] == "320"
     assert any(level == "success" for _, level in logs)
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        {},
+        {"title": "Only a title"},
+        {"entries": []},
+        {"requested_downloads": [{"filepath": "missing.mp3"}]},
+    ],
+)
+def test_no_output_never_reports_success(tmp_path: Path, result: dict[str, Any]) -> None:
+    service = DownloadService(
+        ydl_factory=lambda options: FakeDownloader(options, result=result),
+        executable_finder=lambda _: "ffmpeg.exe",
+    )
+    finished: list[bool] = []
+    service.run_download(
+        "https://youtu.be/abc123_-XYZ",
+        AppConfig(save_dir=str(tmp_path)),
+        lambda *_: None,
+        lambda *_: None,
+        lambda ok, _: finished.append(ok),
+    )
+    assert service.wait(timeout=2)
+    assert finished == [False]
+    assert not service.is_running
+
+
+@pytest.mark.parametrize("name", ["missing.mp3", "empty.mp3", "audio.webm", "../outside.mp3"])
+def test_rejects_unusable_output(tmp_path: Path, name: str) -> None:
+    path = tmp_path / name
+    info = {"requested_downloads": [{"filepath": str(path)}]}
+    if name == "missing.mp3":
+        assert not DownloadService._has_mp3(info, tmp_path)
+        return
+    metadata = SimpleNamespace(
+        st_mode=Path(__file__).stat().st_mode, st_size=0 if name == "empty.mp3" else 1
+    )
+    with patch.object(Path, "stat", return_value=metadata):
+        assert not DownloadService._has_mp3(info, tmp_path)
 
 
 def test_progress_hook_uses_byte_counts(tmp_path: Path) -> None:
@@ -92,7 +145,7 @@ def test_progress_hook_uses_byte_counts(tmp_path: Path) -> None:
     progress: list[tuple[float, str]] = []
     service = DownloadService(ydl_factory=factory, executable_finder=lambda _name: "ffmpeg.exe")
     service.run_download(
-        "https://youtu.be/abc123",
+        "https://youtu.be/abc123_-XYZ",
         AppConfig(save_dir=str(tmp_path)),
         lambda value, message: progress.append((value, message)),
         lambda _message, _level: None,
@@ -116,7 +169,7 @@ def test_failure_masks_url_and_finishes(tmp_path: Path) -> None:
     service = DownloadService(ydl_factory=factory, executable_finder=lambda _name: "ffmpeg.exe")
 
     service.run_download(
-        "https://youtu.be/abc123",
+        "https://youtu.be/abc123_-XYZ",
         AppConfig(save_dir=str(tmp_path)),
         lambda _value, _message: None,
         lambda message, level: logs.append((message, level)),
@@ -139,12 +192,12 @@ def test_rejects_second_download_while_running(tmp_path: Path) -> None:
     callbacks = (lambda *_args: None, lambda *_args: None, lambda *_args: None)
 
     first = service.run_download(
-        "https://youtu.be/first",
+        "https://youtu.be/first123456",
         AppConfig(save_dir=str(tmp_path)),
         *callbacks,
     )
     second = service.run_download(
-        "https://youtu.be/second",
+        "https://youtu.be/second12345",
         AppConfig(save_dir=str(tmp_path)),
         *callbacks,
     )

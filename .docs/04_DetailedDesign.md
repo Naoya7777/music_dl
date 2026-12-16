@@ -5,8 +5,8 @@
 | 文書ID | DOC-04 |
 | 文書名 | 詳細設計書 |
 | 対象プロジェクト | music_dl |
-| 版 | 1.0.0 |
-| 最終更新日 | 2026-12-05 |
+| 版 | 1.0.1 |
+| 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
 | 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
 | 管理責任者 | music_dl Maintainer |
@@ -39,7 +39,7 @@
    - 前後空白を除去し、空文字なら `InputValidationError`。
    - スキームが `http` / `https`、かつホスト名が `youtube.com` / `*.youtube.com` または `youtu.be` / `*.youtu.be` であることを検証する。
    - クエリに `list` キーが存在する場合はプレイリストとして拒否する。
-   - `host.endswith("youtube.com")` かつパスが `/watch` の場合は非空の `v` クエリパラメータを必須とする。それ以外のパスでは非空パスであれば通過させる。
+   - `youtube.com` 系は `/watch?v=ID`（`v` は1つ）、`/shorts/ID`、`/live/ID`、`/embed/ID`、`/v/ID`、`youtu.be` 系は `/ID` を受け付ける。ID は半角英数字、ハイフン、下線の11文字。動画 ID をパスに含む youtube.com 形式では `videoseries` と `live_stream` を拒否する。空の `list`、認証情報やポートの指定も拒否する。
 2. **`validate_output_directory(value: str) -> Path`**:
    - `not value.strip()` を `Path` 解釈前に拒否する（2026-10-16 承認パッチ）。
    - `Path(value).expanduser()` 展開後、`exists()`, `is_dir()`, `os.access(directory, os.W_OK)` をすべて満たす場合のみ `directory.resolve()` を返す。
@@ -53,7 +53,7 @@
    $$P = \max\left(0.0, \min\left(\frac{D}{T}, 0.94\right)\right)$$
    バイト数が取得できない場合は `_percent_str` から数値を正規表現抽出し 100 で割って $[0.0, 0.94]$ にクリップする（抽出不可時は `0.0`）。
 2. **音声取得完了・MP3 変換開始（`status == "finished"`）**: $P = 0.95$（「MP3 に変換しています」）。
-3. **全処理完了時（`finish_callback` 成功時）**: $P = 1.00$。
+3. **全処理完了時** は `yt-dlp` の `requested_downloads` が1件で、`filepath` が指定先直下の空でない MP3 ファイルを指すときだけ $P = 1.00$ とする。確認できなければ失敗を通知する。再生可否は別途確認する。
 
 ### 画面・操作との連携
 
@@ -120,7 +120,7 @@
   - `.\.venv\Scripts\python.exe -m ruff check src tests`
   - `.\.venv\Scripts\python.exe -m black --check src tests`
   - `.\.venv\Scripts\python.exe -m pyright`
-- **テスト境界**: `tests/` 配下に 3 テストモジュール（テスト関数定義 19 件、parametrize 展開を含む過去実績 pytest 32 件・Ruff/Black/Pyright 0 エラー）。実 YouTube・実 FFmpeg・GUI 操作は [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 の手動受入対象。
+- **テスト境界**: `tests/` 配下に 3 テストモジュール。実 YouTube・実 FFmpeg・GUI 操作は [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 の手動受入対象。
 
 ## 8. 制約・関連文書
 

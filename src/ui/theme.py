@@ -11,12 +11,10 @@ class Theme:
     SURFACE_RAISED: Final = "#17202D"
     SURFACE_HOVER: Final = "#1D2938"
     BORDER: Final = "#263345"
-    BORDER_FOCUS: Final = "#4F7CFF"
 
     PRIMARY: Final = "#5B7CFA"
     PRIMARY_HOVER: Final = "#6D8BFF"
     PRIMARY_DISABLED: Final = "#33405E"
-    ACCENT: Final = "#70E1C8"
 
     TEXT: Final = "#F4F7FC"
     TEXT_SECONDARY: Final = "#9AA8BA"
@@ -31,7 +29,6 @@ class Theme:
     INFO_BG: Final = "#17264A"
 
     FONT_HERO: Final = ("Segoe UI Variable Display", 30, "bold")
-    FONT_TITLE: Final = ("Segoe UI Variable Display", 18, "bold")
     FONT_BODY: Final = ("Segoe UI Variable Text", 13)
     FONT_BODY_BOLD: Final = ("Segoe UI Variable Text", 13, "bold")
     FONT_SMALL: Final = ("Segoe UI Variable Text", 11)

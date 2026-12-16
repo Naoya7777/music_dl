@@ -5,8 +5,8 @@
 | 文書ID | DOC-01 |
 | 文書名 | システム概要 |
 | 対象プロジェクト | music_dl |
-| 版 | 1.0.0 |
-| 最終更新日 | 2026-12-05 |
+| 版 | 1.0.1 |
+| 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
 | 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
 | 管理責任者 | music_dl Maintainer |
@@ -73,9 +73,9 @@ flowchart LR
 | 領域 | 実装状態 | 状況と制約の概要 | 根拠 |
 | --- | --- | --- | --- |
 | GUI・コア機能・起動スクリプト | `IMPLEMENTED`（機能凍結・現状維持） | `ModernUI`, `Theme`, `DownloadService`, `ConfigManager`, `validation`, `run.ps1` はすべて実装済み。2026-10-16 承認パッチにより空文字・空白のみの保存先を `Path` 解釈前に拒否する改善も反映済み。 | `src/`, `run.ps1`, `.codex/ProjectStatus.md` |
-| 自動単体テスト・静的解析 | `IMPLEMENTED`（CI 未構成） | `tests/` 配下に 3 ファイル（テスト関数定義 19 件、過去検証で pytest 32 ケース・Ruff・Black・Pyright 0 エラー確認済み）。GitHub Actions CI は未構成。 | `tests/`, `pyproject.toml`, `.codex/ProjectStatus.md` |
-| 実 YouTube / 実 FFmpeg / GUI 手動検証 | `MANUAL_REQUIRED` | 自動テストでは外部通信・実 FFmpeg・GUI をモック化しているため、実動画の MP3 生成・再生および GUI 終了確認は手動受入対象。 | [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 |
-| 既知の制約・未解決事項 | `KNOWN_LIMITATION` | `/watch` 以外の YouTube パスは非空パスを広く通過させ `yt-dlp` 実行時に判定する許容差がある。また `pyproject.toml` の Black `target-version` は `py313`（実行基準は Python 3.14）。処理中強制終了時の未完成一時ファイル自動削除は保証しない。 | `src/core/validation.py`, `pyproject.toml` |
+| 自動単体テスト・静的解析 | `IMPLEMENTED`（CI 未構成） | `tests/` 配下に 3 ファイル。直近の結果は [ProjectStatus](../.codex/ProjectStatus.md) を参照。GitHub Actions CI は未構成。 | `tests/`, `pyproject.toml`, `.codex/ProjectStatus.md` |
+| 実 YouTube / 実 FFmpeg / GUI 手動検証 | `MANUAL_REQUIRED` | 自動テストは外部通信・実 FFmpeg・実画面を使わないため、実動画の MP3 生成・再生および GUI 終了確認は手動受入対象。 | [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 |
+| 既知の制約・未解決事項 | `KNOWN_LIMITATION` | 動画の存在と取得可否は通信時に判明する。 `pyproject.toml` の Black `target-version` は `py313`（実行基準は Python 3.14）。処理中強制終了時の未完成一時ファイル自動削除は保証しない。 | `src/core/validation.py`, `pyproject.toml` |
 
 ## 7. 今後の開発方針
 

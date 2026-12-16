@@ -5,8 +5,8 @@
 | 文書ID | DOC-03 |
 | 文書名 | 基本設計書 |
 | 対象プロジェクト | music_dl |
-| 版 | 1.0.0 |
-| 最終更新日 | 2026-12-05 |
+| 版 | 1.0.1 |
+| 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
 | 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
 | 管理責任者 | music_dl Maintainer |
@@ -69,7 +69,7 @@ flowchart TB
 | プレゼンテーション層 `src/ui/theme.py` | `Theme` | ダークテーマのカラーパレット、フォント、余白・角丸定数の一元管理 | なし |
 | コア層 `src/core/download_service.py` | `DownloadService` | FFmpeg 存在確認、`yt-dlp` オプション構築、単一ワーカースレッド制御、進捗計算、エラー URL マスク | `yt_dlp`, `shutil`, `threading`, `config.py`, `validation.py` |
 | コア層 `src/core/config.py` | `AppConfig`, `ConfigManager` | 設定値の型・許可値検証、`settings.json` の読込・アトミック置換保存、破損時の既定値フォールバック | 標準ライブラリ（`json`, `os`, `pathlib`） |
-| コア層 `src/core/validation.py` | `validate_youtube_url()`, `validate_output_directory()` | YouTube 単一動画 URL 検証（`list` 拒否）、保存先ディレクトリの存在・書込権限（`os.W_OK`）検証 | 標準ライブラリ（`urllib.parse`, `os`, `pathlib`） |
+| コア層 `src/core/validation.py` | `validate_youtube_url()`, `validate_output_directory()` | YouTube 単一動画 URL 検証（`list` 拒否）、保存先ディレクトリの存在・書込権限（`os.W_OK`）検証 | 標準ライブラリ（`urllib.parse`, `re`, `os`, `pathlib`） |
 
 ## 4. 機能構成と機能間連携
 
@@ -85,9 +85,8 @@ sequenceDiagram
     participant YtDlp as yt-dlp / FFmpeg
 
     User->>UI: 「MP3をダウンロード」押下 (または Enter)
-    UI->>UI: URL・保存先の事前検証
     UI->>Svc: run_download(url, config, callbacks...)
-    Svc->>Svc: URL・保存先・FFmpeg 再検証 & Lock 下で _is_running 確認
+    Svc->>Svc: URL・保存先・FFmpeg 検証 & Lock 下で _is_running 確認
     Svc->>Worker: デーモンスレッド起動 (_is_running = True)
     UI->>UI: 入力欄・ボタンを無効化 (状態: WORKING)
     loop 音声取得中
@@ -99,8 +98,10 @@ sequenceDiagram
     Worker->>Queue: 進捗通知 (0.95, "MP3 に変換しています")
     YtDlp->>YtDlp: FFmpegExtractAudio (MP3 変換)
     YtDlp-->>Worker: 変換完了 (info_dict)
-    Worker->>Queue: 成功ログ & 完了通知 (success=True)
+    Worker->>Worker: 指定先の MP3 ファイルとサイズを確認
+    Worker->>Queue: 成功ログ
     Worker->>Svc: finally: _is_running = False
+    Worker->>Queue: 完了通知 (success=True)
     Queue-->>UI: _drain_ui_queue() (50ms 周期)
     UI->>UI: 進捗 1.0・状態 DONE・URL クリア・操作再有効化
 ```
@@ -135,7 +136,7 @@ sequenceDiagram
 
 ## 7. セキュリティ・運用設計
 
-- **境界検証**: `validate_youtube_url()` と `validate_output_directory()` を GUI 側および `DownloadService.run_download()` 側で実行し、不正入力をワーカー起動前に遮断する。
+- **境界検証**: `validate_youtube_url()` と `validate_output_directory()` を `DownloadService.run_download()` で一度だけ実行し、不正入力をワーカー起動前に遮断する。
 - **プライバシー保護**: 例外メッセージ内の URL を `_safe_error_message()` で `[URL]` へ置換し、動画タイトルは `_safe_title()` で制御文字除去・最大 100 文字へ制限する。
 - **デーモンスレッドの制約**: ワーカースレッドは `daemon=True` で起動するため、処理中に終了確認ダイアログ（`UI-004`）で強制終了した場合は未完成一時ファイルの自動削除を保証しない。
 
