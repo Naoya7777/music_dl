@@ -1,10 +1,10 @@
 # music_dl Project Status
 
-Updated: 2026-12-16 JST. Baseline: `63fa8b5`. Current HEAD/index/worktree: query Git.
+Updated: 2026-12-16 JST. Baseline: `b819e72`. Current HEAD/index/worktree: query Git.
 
 ## Current Phase
 
-単一動画を保存する Windows アプリとして現状維持。実音声の受入は未完了。
+2026-12-16 に利用者が現行版の完成を了承。開発を終了し、現状維持とする。
 
 ## Current Work
 
@@ -16,7 +16,7 @@ Updated: 2026-12-16 JST. Baseline: `63fa8b5`. Current HEAD/index/worktree: query
 
 ## Next Task
 
-許諾確認済み動画の指定があれば [手動受入](../.docs/05_UIOperationDesign.md) の実音声を確認する。
+予定なし。実音声の確認手順は [UI操作設計書](../.docs/05_UIOperationDesign.md) に記載。
 
 ## Verification
 
@@ -26,15 +26,17 @@ Updated: 2026-12-16 JST. Baseline: `63fa8b5`. Current HEAD/index/worktree: query
 
 ## Last Decision
 
-DevNexus 9353c935b396e6ff5b03bdbb8e6d349fb5f475c2のAPPROVED Decision。Work music-directory-review-transport-recovery-fe1c2a3d68fb481dbe504af0dead5168、patch SHA-256 1248ec36258e1d34fc94d006e10b57ddafd4d76a0f629b8fafca0631223e7cb3。
+2026-12-16 に利用者が「これで完成でOKです」と確認。実音声の未検証事項は上記のとおり。
+
+## History
+
+2026-10-16 の保存先検証に関する DevNexus 9353c935b396e6ff5b03bdbb8e6d349fb5f475c2のAPPROVED Decision。Work music-directory-review-transport-recovery-fe1c2a3d68fb481dbe504af0dead5168、patch SHA-256 1248ec36258e1d34fc94d006e10b57ddafd4d76a0f629b8fafca0631223e7cb3。
 
 - [Source 1](../.docs/02_Requirements.md)
 - [Source 2](../.docs/03_BasicDesign.md)
 - [Source 3](../../DevNexus/.docs/evidence/music-directory-recovery-20261016/validated/decision.json)
 - [Source 4](../../DevNexus/.docs/evidence/music-directory-recovery-20261016/README.md)
 
-## History
-
 [変更前の全文・過去Decision/証跡](ProjectStatus.history-20261017.md)は同じ深さでバイト保存。通常Contextへ全文投入しない。
 
-[今回の移行・検証記録](../.docs/README.md)。
+[文書索引と変更履歴](../.docs/00_DocumentIndex.md)。

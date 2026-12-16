@@ -28,7 +28,7 @@
 - `run.ps1`: Windows環境の確認、必要時の仮想環境・依存導入、GUI起動
 - `settings.json`: 利用者の保存先と音声ビットレートを保持するローカル設定
 
-要求と対象範囲の基準は `.docs/ProjectContext.md`、構造・データ・処理の基準は `.docs/Architecture.md`、導入・操作・手動受入は `.docs/Usage.md` です。
+要件、設計、導入・操作、手動受入の参照先は[文書索引](../.docs/00_DocumentIndex.md)で確認します。
 
 ## 3. 実行環境と品質コマンド
 

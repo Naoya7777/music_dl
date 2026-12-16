@@ -5,8 +5,8 @@
 > **文書メタデータ**
 >
 > - **Standard**: `DN-DEV-STD 1.0.0`（適用候補: [standard-adoption.json](standard-adoption.json)）
-> - **Updated**: `2026-12-05 JST`
-> - **Baseline Commit**: `8c97688eb405c24cdf308bdad82700307f8ee9be`
+> - **Updated**: `2026-12-16 JST`
+> - **Baseline Commit**: `b819e7251b67bfaa0c04582e8bbc9379eb691bb0`
 > - **Status**: 適用候補（`CANDIDATE` — 正式発効は Human 承認待ち）
 
 本書は、YouTube の単一動画から音声を取得して MP3 として保存する Windows デスクトップアプリケーション **Music DL（`music_dl`）** の公式ドキュメント体系（`.docs/`）の案内窓口です。
