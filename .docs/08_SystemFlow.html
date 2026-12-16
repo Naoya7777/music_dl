@@ -840,7 +840,7 @@
                 <text class="node-tag" x="286" y="49" fill="#5ea3ff">プレゼンテーション層</text>
                 <text class="node-title" x="286" y="71">ModernUI (src/ui)</text>
                 <text class="node-sub" x="286" y="90">UI-001〜004・Dark Theme</text>
-                <text class="node-sub" x="286" y="106">50ms 周期 _drain_ui_queue</text>
+                <text class="node-sub" x="286" y="106">50ms 周期 _drain</text>
               </g>
 
               <g class="svg-node" data-node="config" tabindex="0" role="button" aria-label="ConfigManager 設定層の詳細を表示">
@@ -880,7 +880,7 @@
                 <text class="node-tag" x="550" y="343" fill="#39d19b">外部バイナリ · 出力</text>
                 <text class="node-title" x="550" y="365">FFmpeg → *.mp3</text>
                 <text class="node-sub" x="550" y="384">128 / 192 / 320 kbps 変換</text>
-                <text class="node-sub" x="550" y="400">進捗 0.95 → 1.00 完了</text>
+                <text class="node-sub" x="550" y="400">変換後に連番で衝突回避</text>
               </g>
 
               <g class="svg-node" data-node="queue" tabindex="0" role="button" aria-label="UI 通知キューの詳細を表示">
@@ -904,11 +904,11 @@
             </div>
             <div class="detail-block">
               <h4>仕組みと連携</h4>
-              <p id="detail-mechanism">CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain_ui_queue() で安全に描画します。</p>
+              <p id="detail-mechanism">CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain() で安全に描画します。</p>
             </div>
             <button type="button" class="btn-ghost" id="toggle-extra" aria-expanded="false">▼ 詳細・制約と関連文書</button>
             <div class="extra-box" id="detail-extra" hidden>
-              初期サイズ 760×720（ログ展開時 760×860）。実行中は全操作を無効化し、処理中終了時は UI-004 確認ダイアログを表示します。関連: <a href="05_UIOperationDesign.md">05_UIOperationDesign.md</a>
+              初期サイズ 500×300。実行中は入力・開始・設定変更を無効化します。終了予約時は保存成功を待ちます。関連: <a href="05_UIOperationDesign.md">05_UIOperationDesign.md</a>
             </div>
           </aside>
         </div>
@@ -1022,7 +1022,7 @@
               <tr>
                 <td>自動単体テスト・静的解析</td>
                 <td><span class="badge badge-accent">LOCAL VERIFIED</span></td>
-                <td><code>tests/</code> 3 ファイル（検証結果は ProjectStatus を参照）。GitHub Actions CI は未構成。</td>
+                <td>単体テストと個別起動の画面試験（検証結果は ProjectStatus を参照）。GitHub Actions CI は未構成。</td>
               </tr>
               <tr>
                 <td>実 YouTube / FFmpeg / GUI 確認</td>
@@ -1107,8 +1107,8 @@
           status: "実装済",
           badge: "badge-ok",
           purpose: "利用者の入力・音質選択・保存先変更・進捗確認・詳細ログ閲覧を担う単一ウィンドウ GUI です。",
-          mechanism: "CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain_ui_queue() で安全に描画します。",
-          extra: "初期サイズ 760×720（ログ展開時 760×860）。実行中は全操作を無効化し、処理中終了時は UI-004 確認ダイアログを表示します。関連: 05_UIOperationDesign.md"
+          mechanism: "CustomTkinter（Dark 固定）で UI-001〜UI-004 を提供し、バックグラウンドからの通知を 50ms 周期の _drain() で安全に描画します。",
+          extra: "初期サイズ 500×300。実行中は入力・開始・設定変更を無効化します。終了予約時は保存成功を待ちます。関連: 05_UIOperationDesign.md"
         },
         config: {
           title: "ConfigManager (src/core/config.py)",
@@ -1155,8 +1155,8 @@
           status: "実装済",
           badge: "badge-accent",
           purpose: "スレッドセーフでない CustomTkinter ウィジェットを保護するため、ワーカーと GUI スレッド間の通知境界を担います。",
-          mechanism: "on_progress / on_log / on_finish の各コールバックを ModernUI._post_ui() でキューへ積み、メインスレッドが 50ms 周期で取り出します。",
-          extra: "これによりダウンロード・変換中もウィンドウ移動やログ開閉の応答性が維持されます。関連: 03_BasicDesign.md"
+          mechanism: "進捗・エラー・完了の通知をキューへ積み、メインスレッドが 50ms 周期で取り出します。",
+          extra: "これによりダウンロード・変換中もウィンドウ移動の応答性が維持されます。関連: 03_BasicDesign.md"
         }
       };
 
@@ -1179,7 +1179,7 @@
         },
         service: {
           title: "排他ワーカー実行 (DownloadService)",
-          body: "Lock 下で単一実行を保証し、ダウンロード中 0.00〜0.94・変換中 0.95・完了 1.00 の進捗を通知。例外メッセージは _safe_error_message() で URL を [URL] へマスクします。"
+          body: "Lock 下で単一実行を保証し、ダウンロード中 0.00〜0.94・変換中 0.95・保存完了を通知。例外メッセージは _safe_error_message() で URL を [URL] へマスクします。"
         },
         ext: {
           title: "yt-dlp / FFmpeg 外部連携",
@@ -1193,12 +1193,12 @@
           { title: "2. 境界検証と排他ロック獲得（WORKING）", body: "validation.py が URL・保存先・書込権限を検証し、FFmpeg 確認後に DownloadService が Lock 下で _is_running = True として単一ワーカーを起動します。GUI 操作はロックされます。" },
           { title: "3. 音声ストリーム取得（進捗 0.00 → 0.94）", body: "music-dl-worker が yt-dlp を実行し、progress_hook からバイト進捗と残り時間を UI Queue 経由（50ms 周期）で進捗バーへ反映します。" },
           { title: "4. FFmpeg による MP3 変換（進捗 0.95）", body: "取得完了（status='finished'）で進捗 0.95・変換中表示へ切り替わり、FFmpegExtractAudio が選択ビットレート（128/192/320 kbps）の MP3 を生成します。" },
-          { title: "5. 完了通知と操作復帰（DONE / 進捗 1.00）", body: "指定先に空でない MP3 が1件あることを確認し、完了を記録します。GUI は進捗 1.00・状態 DONE・URL 欄クリア・全操作再有効化を行います。" }
+          { title: "5. 完了通知と操作復帰（DONE）", body: "空でない MP3 を確認し、同名なら連番を付けて保存します。進捗バーを隠し、URL 欄を空にします。" }
         ],
         invalid: [
           { title: "1. 不正入力または FFmpeg 不在の検知", body: "空 URL、YouTube 以外のドメイン、list= を含むプレイリスト URL、空/書込不可の保存先、または PATH 上の FFmpeg 不在を検知します。" },
           { title: "2. ローカル境界での即時遮断", body: "InputValidationError または RuntimeError を送出し、ネットワーク通信やワーカースレッドの起動を一切行いません。" },
-          { title: "3. エラー状態表示と操作保護（ERROR）", body: "ステータスを ERROR にして理由を表示します。起動時 FFmpeg 不在時は開始ボタンを無効化し、実行時入力エラー時は詳細ログを自動展開して再入力を促します。" }
+          { title: "3. エラー状態表示と操作保護（ERROR）", body: "ステータスを ERROR にして理由を表示します。起動時 FFmpeg 不在時は開始ボタンを無効化し、入力エラー時は再入力を促します。" }
         ],
         error: [
           { title: "1. 取得・変換中の外部障害発生", body: "動画の非公開・地域制限・回線切断・リトライ上限（retries=3 / timeout 30s）超過などにより yt-dlp / FFmpeg が例外を送出します。" },

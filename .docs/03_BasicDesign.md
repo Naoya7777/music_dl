@@ -8,7 +8,7 @@
 | 版 | 1.0.1 |
 | 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
-| 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
+| 根拠コミット | 63fa8b5558769b3db1915332adf74312101ea14e |
 | 管理責任者 | music_dl Maintainer |
 
 ## 1. 設計対象と前提
@@ -56,7 +56,8 @@ flowchart TB
     Svc --> Val
     Svc --> YtDlp
     Svc --> FF
-    YtDlp --> FF --> Out
+    YtDlp --> FF -->|一時出力| Svc
+    Svc -->|確認・連番保存| Out
 ```
 
 ## 3. 主要コンポーネントと責務
@@ -98,17 +99,17 @@ sequenceDiagram
     Worker->>Queue: 進捗通知 (0.95, "MP3 に変換しています")
     YtDlp->>YtDlp: FFmpegExtractAudio (MP3 変換)
     YtDlp-->>Worker: 変換完了 (info_dict)
-    Worker->>Worker: 指定先の MP3 ファイルとサイズを確認
-    Worker->>Queue: 成功ログ
+    Worker->>Worker: 一時出力の MP3 ファイルとサイズを確認
+    Worker->>Worker: 同名なら連番を付けて保存先へ移動
     Worker->>Svc: finally: _is_running = False
     Worker->>Queue: 完了通知 (success=True)
-    Queue-->>UI: _drain_ui_queue() (50ms 周期)
-    UI->>UI: 進捗 1.0・状態 DONE・URL クリア・操作再有効化
+    Queue-->>UI: _drain() (50ms 周期)
+    UI->>UI: 進捗を隠す・状態 DONE・URL クリア・操作再有効化
 ```
 
 ### 起動・設定ロードと設定変更
 
-1. 起動時に `ConfigManager.load()` が作業ディレクトリの `settings.json` を読み込む。未作成・JSON 不正・型不正・許可外ビットレート時は既定値（`<ユーザーホーム>\Downloads`, `"192"`）へフォールバックし、警告を `last_warning` 経由でログ記録する。
+1. 起動時に `ConfigManager.load()` が作業ディレクトリの `settings.json` を読み込む。未作成・JSON 不正・型不正・許可外ビットレート時は既定値（`<ユーザーホーム>\Downloads`, `"192"`）へフォールバックし、`last_warning` があれば画面に警告を出す。
 2. `DownloadService.validate_environment()` が `shutil.which("ffmpeg")` を確認し、未検出時は開始ボタンを無効化して `ERROR` を表示する。
 3. 保存先または音質の変更時は `AppConfig.with_save_dir()` / `with_bitrate()` で検証済み不変インスタンスを生成し、`ConfigManager.save()` で `settings.json.tmp` → `flush` / `os.fsync` → `Path.replace` を行う。
 
@@ -122,7 +123,7 @@ sequenceDiagram
 
 ## 6. 正常・異常時の基本動作
 
-- **正常時**: 事前検証通過後、単一ワーカースレッドが `yt-dlp` で取得（`0.00`〜`0.94`）→ FFmpeg で MP3 変換（`0.95`）→ 完了（`1.00`, `DONE`）を `queue.Queue` 経由で通知する。
+- **正常時**: 事前検証通過後、単一ワーカースレッドが `yt-dlp` で取得（`0.00`〜`0.94`）→ FFmpeg で MP3 変換（`0.95`）→ 保存完了（`DONE`）を `queue.Queue` 経由で通知する。
 - **異常時**: 不正入力・FFmpeg 不在はワーカー起動前に遮断（`ERROR`）。実行時例外は `_safe_error_message()` で URL を `[URL]` にマスクし、`finally` で排他ロックを解放して詳細ログを自動展開する。
 
 ### 技術選定と構成判断
@@ -137,8 +138,8 @@ sequenceDiagram
 ## 7. セキュリティ・運用設計
 
 - **境界検証**: `validate_youtube_url()` と `validate_output_directory()` を `DownloadService.run_download()` で一度だけ実行し、不正入力をワーカー起動前に遮断する。
-- **プライバシー保護**: 例外メッセージ内の URL を `_safe_error_message()` で `[URL]` へ置換し、動画タイトルは `_safe_title()` で制御文字除去・最大 100 文字へ制限する。
-- **デーモンスレッドの制約**: ワーカースレッドは `daemon=True` で起動するため、処理中に終了確認ダイアログ（`UI-004`）で強制終了した場合は未完成一時ファイルの自動削除を保証しない。
+- **プライバシー保護**: エラー詳細に含まれる URL は `[URL]` に置き換える。成功履歴は記録しない。
+- **終了操作**: 保存中の終了は成功後まで待つ。失敗した場合は画面を残す。OS による強制終了時は一時フォルダが残る場合がある。
 
 ## 8. 設計判断と参照
 

@@ -8,7 +8,7 @@
 | 版 | 1.0.1 |
 | 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
-| 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
+| 根拠コミット | 63fa8b5558769b3db1915332adf74312101ea14e |
 | 管理責任者 | music_dl Maintainer |
 
 ## 1. 目的と適用範囲
@@ -50,7 +50,7 @@
 | FR-03 | 音声ビットレート選択 | `128` / `192` / `320` kbps の3段階から音質を選択でき、FFmpeg 変換設定（`preferredquality`）へ反映されること。 | 必須 | 実装済（単体検証済） | `src/core/config.py`, `src/core/download_service.py` |
 | FR-04 | 保存先フォルダの選択 | フォルダ選択ダイアログから、存在し書き込み可能な保存先ディレクトリを指定できること。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, `src/core/validation.py` |
 | FR-05 | 設定の永続化と復元 | 選択した保存先フォルダとビットレートを `settings.json` に保存し、次回起動時に自動復元できること。 | 必須 | 実装済（単体検証済） | `src/core/config.py`, `tests/test_config.py` |
-| FR-06 | 処理状況とログの表示 | `READY` / `WORKING` / `DONE` / `CHECK` / `ERROR` の状態、進捗バー、および画面内詳細ログを表示できること。指定先に空でない MP3 が1件確認できた場合だけ `DONE` とする。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, [05_UIOperationDesign.md](05_UIOperationDesign.md) |
+| FR-06 | 処理状況とログの表示 | `READY` / `WORKING` / `DONE` / `CHECK` / `ERROR` の状態、進捗バー、および画面内詳細ログを表示できること。空でない MP3 を既存ファイルに上書きせず指定先に保存できた場合だけ `DONE` とする。 | 必須 | 実装済（画面操作は手動確認対象） | `src/ui/app_window.py`, [05_UIOperationDesign.md](05_UIOperationDesign.md) |
 | FR-07 | 重複実行の防止 | ダウンロード・変換処理の実行中は 2 件目の処理開始を拒否し、入力・開始操作を無効化すること。 | 必須 | 実装済（単体検証済） | `src/core/download_service.py` (`is_running`) |
 | FR-08 | 不正入力・対象外の拒否 | 空 URL、YouTube 以外のドメイン、`list` パラメータを含むプレイリスト URL、空文字/空白のみ/存在しない/書き込み不可の保存先を開始前に拒否すること。 | 必須 | 形式検証済み（§8 参照） | `src/core/validation.py`, `tests/test_validation.py` |
 | FR-09 | 単一スクリプト起動 | `run.ps1` の実行により、Python/FFmpeg 確認、`.venv` 作成、依存導入を経てアプリを起動できること。 | 必須 | 実装済（手動確認対象） | `run.ps1`, `src/main.py` |
@@ -67,7 +67,7 @@
 | NFR-05 | 通信タイムアウト・再試行 | `yt-dlp` に対し `socket_timeout=30` 秒、`retries=3`、`fragment_retries=3` を設定すること。 | `tests/test_download_service.py` | 実装済（単体検証済） |
 | NFR-06 | 保守性・責務分離 | `src/ui` → `src/core` の単一方向依存を保ち、Ruff / Black / Pyright 検査を通過すること。 | 静的解析ツール | 実装済（静的検査通過済） |
 | NFR-07 | プライバシー保護 | 独自のテレメトリ送信を行わず、エラーメッセージ内の HTTP/HTTPS URL を `[URL]` に置換してログ出力すること。 | `tests/test_download_service.py` | 実装済（単体検証済） |
-| NFR-08 | 運用観測性 | 画面内の詳細ログパネル（メモリ内保持）により、環境確認・設定変更・処理開始・完了・エラー原因を確認できること。 | 手動確認・コード確認 | 実装済 |
+| NFR-08 | 運用観測性 | 進捗は処理中のみ表示する。取得・変換・保存に失敗したときだけエラー詳細を画面に表示し、履歴は保存しない。 | 画面確認・コード確認 | 実装済 |
 | NFR-09 | アクセシビリティ | ダークテーマの配色管理、基本ショートカット（`Enter` 開始、`Ctrl+L` URL フォーカス）、色とテキストの併用を行うこと。 | UI 設計・手動確認 | 基本実装済（厳密な WCAG 基準は未設定） |
 | NFR-10 | 性能目標 | 外部回線速度と動画長に依存するため、アプリ固有の固定処理時間 SLA は設けない。 | 対象外 | 対象外（未設定） |
 

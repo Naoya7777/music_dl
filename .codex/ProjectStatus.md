@@ -1,26 +1,28 @@
 # music_dl Project Status
 
-Updated: 2026-12-16 JST. Baseline: `94a38e5`. Current HEAD/index/worktree: query Git.
+Updated: 2026-12-16 JST. Baseline: `63fa8b5`. Current HEAD/index/worktree: query Git.
 
 ## Current Phase
 
-現状維持。動画1本の入力から保存完了までを修正。デスクトップ起動と保存設定を維持。
+単一動画を保存する Windows アプリとして現状維持。実音声の受入は未完了。
 
 ## Current Work
 
-開始時の URL 検証を DownloadService に集約。変換結果が指定先直下の空でない MP3 1件の場合のみ成功。README と画面見出しを短縮。
+初期画面を 500×300 に縮小。設定は折りたたみ、左下から保存先を開く。専用一時フォルダで変換結果を確認し、同名なら連番で保存。終了予約時は保存成功後に閉じ、失敗時は入力とエラー詳細を残す。
 
 ## Blockers
 
-実画面・実 YouTube・FFmpeg 変換・再生は未確認。既存同名ファイルと新規生成の区別、音声の復号は判定しない。Black の対象は py313。標準文書は引き続き CANDIDATE。
+実 YouTube・実 FFmpeg 変換・再生は未確認。強制終了・ロック時は一時フォルダが残る場合あり。Black の対象は py313。標準文書は引き続き CANDIDATE。
 
 ## Next Task
 
-許諾確認済み動画の指定と実行指示がある場合に [手動受入](../.docs/05_UIOperationDesign.md) を実施。
+許諾確認済み動画の指定があれば [手動受入](../.docs/05_UIOperationDesign.md) の実音声を確認する。
 
 ## Verification
 
-既存 .venv、個別の一時ディレクトリで pytest 32 → 58 件合格。Ruff、Black、Pyright 合格。対象外8例の通過 8 → 0、保存結果なし4例の成功 4 → 0。模擬画面操作4例、固定シード1216で合成した動画ID 100件と過長100件を確認。独立静的レビュー指摘を修正し再確認済み。トークン使用量 UNKNOWN。
+- 既存 .venv、個別の一時ディレクトリで pytest 59 件、Ruff、Black、Pyright 合格。[同名保存の回帰試験](../tests/test_download_service.py) でテキスト3件の内容を保持。
+- [個別の画面試験](../tests/gui_smoke.py) 1件合格。125%の部品拡大、設定保存、失敗後の再試行、終了確認、保存先起動の呼出を確認。外部取得・変換、フォルダ起動は代替。別途、模擬成功後の自動終了、実ショートカット起動・通常終了を確認。
+- 独立静的レビュー指摘を修正し再確認。Markdownリンク63件・固定章・HTML内スクリプト構文確認。トークン使用量 UNKNOWN。
 
 ## Last Decision
 

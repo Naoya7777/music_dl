@@ -58,7 +58,9 @@ def test_successful_download_builds_expected_options(tmp_path: Path) -> None:
     created: list[FakeDownloader] = []
 
     def factory(options: dict[str, Any]) -> FakeDownloader:
-        result = {"requested_downloads": [{"filepath": str(tmp_path / "song.mp3")}]}
+        staging = Path(options["paths"]["home"])
+        assert staging.parent == tmp_path
+        result = {"requested_downloads": [{"filepath": str(staging / "song.mp3")}]}
         downloader = FakeDownloader(options, result=result)
         created.append(downloader)
         return downloader
@@ -72,9 +74,9 @@ def test_successful_download_builds_expected_options(tmp_path: Path) -> None:
     real_stat = Path.stat
 
     def fake_stat(path: Path, **kwargs: Any) -> Any:
-        return real_stat(Path(__file__) if path == tmp_path / "song.mp3" else path, **kwargs)
+        return real_stat(Path(__file__) if path.name == "song.mp3" else path, **kwargs)
 
-    with patch.object(Path, "stat", fake_stat):
+    with patch.object(Path, "stat", fake_stat), patch.object(service, "_publish") as publish:
         started = service.run_download(
             "https://www.youtube.com/watch?v=abc123_-XYZ",
             AppConfig(save_dir=str(tmp_path), bitrate="320"),
@@ -91,7 +93,10 @@ def test_successful_download_builds_expected_options(tmp_path: Path) -> None:
     assert created[0].options["noplaylist"] is True
     assert created[0].options["socket_timeout"] == 30
     assert created[0].options["postprocessors"][0]["preferredquality"] == "320"
-    assert any(level == "success" for _, level in logs)
+    publish.assert_called_once_with(
+        Path(created[0].options["paths"]["home"]) / "song.mp3", tmp_path
+    )
+    assert not list(tmp_path.iterdir())
 
 
 @pytest.mark.parametrize(
@@ -126,13 +131,27 @@ def test_rejects_unusable_output(tmp_path: Path, name: str) -> None:
     path = tmp_path / name
     info = {"requested_downloads": [{"filepath": str(path)}]}
     if name == "missing.mp3":
-        assert not DownloadService._has_mp3(info, tmp_path)
+        with pytest.raises(FileNotFoundError):
+            DownloadService._verified_mp3(info, tmp_path)
         return
     metadata = SimpleNamespace(
         st_mode=Path(__file__).stat().st_mode, st_size=0 if name == "empty.mp3" else 1
     )
-    with patch.object(Path, "stat", return_value=metadata):
-        assert not DownloadService._has_mp3(info, tmp_path)
+    with patch.object(Path, "stat", return_value=metadata), pytest.raises(ValueError):
+        DownloadService._verified_mp3(info, tmp_path)
+
+
+def test_publish_preserves_existing_files(tmp_path: Path) -> None:
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    source = staging / "song.txt"
+    for i, name in enumerate(["song.txt", "song (2).txt", "song (3).txt"]):
+        source.write_text(str(i))
+        assert DownloadService._publish(source, tmp_path) == tmp_path / name
+        source.unlink(missing_ok=True)
+    assert (tmp_path / "song.txt").read_text() == "0"
+    assert (tmp_path / "song (2).txt").read_text() == "1"
+    assert (tmp_path / "song (3).txt").read_text() == "2"
 
 
 def test_progress_hook_uses_byte_counts(tmp_path: Path) -> None:
@@ -177,7 +196,10 @@ def test_failure_masks_url_and_finishes(tmp_path: Path) -> None:
     )
 
     assert service.wait(timeout=2)
-    assert finishes == [(False, "ダウンロードに失敗しました。詳細ログを確認してください。")]
+    assert finishes == [
+        (False, "動画を取得できません。通信状況と動画の公開設定を確認してください。")
+    ]
+    assert not list(tmp_path.iterdir())
     assert "https://secret.example" not in logs[-1][0]
     assert "[URL]" in logs[-1][0]
 

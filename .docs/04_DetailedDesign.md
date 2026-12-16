@@ -8,7 +8,7 @@
 | 版 | 1.0.1 |
 | 最終更新日 | 2026-12-16 |
 | 文書状態 | DRAFT |
-| 根拠コミット | 8c97688eb405c24cdf308bdad82700307f8ee9be |
+| 根拠コミット | 63fa8b5558769b3db1915332adf74312101ea14e |
 | 管理責任者 | music_dl Maintainer |
 
 ## 1. 対象範囲と要件対応
@@ -22,7 +22,7 @@
 | パス | 役割 | 主要シンボル |
 | --- | --- | --- |
 | `src/main.py` | GUI 起動エントリーポイント | `main()` |
-| `src/ui/app_window.py` | メインウィンドウ・UI 通知キュー消化・入力操作 | `ModernUI`, `_drain_ui_queue()`, `_post_ui()`, `_start_download()` |
+| `src/ui/app_window.py` | メインウィンドウ・UI 通知キュー消化・入力操作 | `ModernUI`, `_drain()`, `_start_download()` |
 | `src/ui/theme.py` | ダークテーマ配色・フォント・余白定数 | `Theme` |
 | `src/core/config.py` | 不変設定モデル・`settings.json` アトミック永続化 | `SUPPORTED_BITRATES`, `ConfigurationError`, `AppConfig`, `ConfigManager` |
 | `src/core/validation.py` | URL・保存先ディレクトリの入力境界検証 | `InputValidationError`, `validate_youtube_url()`, `validate_output_directory()` |
@@ -30,6 +30,7 @@
 | `tests/test_config.py` | 設定読込・保存・破損フォールバック・例外の単体テスト | `ConfigManager`, `AppConfig` 検証 |
 | `tests/test_validation.py` | URL・保存先検証（空白のみ拒否含む）の単体テスト | `validate_youtube_url`, `validate_output_directory` 検証 |
 | `tests/test_download_service.py` | オプション構築・進捗計算・二重実行防止・URL マスクの単体テスト | `FakeDownloader` を用いたモック検証 |
+| `tests/gui_smoke.py` | 実画面で設定・失敗後の再試行・終了予約を確認 | Windows で個別起動 |
 
 ## 3. 処理ロジック・状態遷移
 
@@ -53,7 +54,7 @@
    $$P = \max\left(0.0, \min\left(\frac{D}{T}, 0.94\right)\right)$$
    バイト数が取得できない場合は `_percent_str` から数値を正規表現抽出し 100 で割って $[0.0, 0.94]$ にクリップする（抽出不可時は `0.0`）。
 2. **音声取得完了・MP3 変換開始（`status == "finished"`）**: $P = 0.95$（「MP3 に変換しています」）。
-3. **全処理完了時** は `yt-dlp` の `requested_downloads` が1件で、`filepath` が指定先直下の空でない MP3 ファイルを指すときだけ $P = 1.00$ とする。確認できなければ失敗を通知する。再生可否は別途確認する。
+3. **保存**: 保存先直下の作業専用フォルダに変換する。`requested_downloads` が1件で、`filepath` が作業フォルダ直下の空でない通常ファイル（.mp3）の場合だけ移動する。Windows では `Path.rename` が同名で失敗したときだけ (2)、(3) と連番を試す。移動成功後に完了を通知し、進捗バーを隠す。再生可否は別途確認する。
 
 ### 画面・操作との連携
 
@@ -63,7 +64,7 @@
 - `LogCallback = Callable[[str, str], None]`
 - `FinishCallback = Callable[[bool, str], None]`
 
-`ModernUI` はこれらを `_post_ui()` でラップして `queue.Queue` に投入し、メインスレッドの `after(50, _drain_ui_queue)` で 50ms ごとに取り出して進捗バー・ステータスバッジ・詳細ログを更新する。画面状態遷移の正本は [05_UIOperationDesign.md](05_UIOperationDesign.md) を参照。
+`ModernUI` は通知をキューに入れ、メインスレッドの `_drain()` が50ミリ秒ごとに表示を更新する。終了確認中は更新を保留する。[操作と状態](05_UIOperationDesign.md) を参照。
 
 ## 4. データモデル・入出力
 
@@ -110,7 +111,7 @@
 | FFmpeg 未検出 | `validate_environment()` / `RuntimeError` | 起動時は開始ボタン無効化。開始時検査で検出時は通信せず拒否。 |
 | ワーカー起動失敗 | `worker.start()` の `RuntimeError` | Lock 下で `_is_running = False` と `_worker_thread = None` へ復帰して再送出。 |
 | `yt-dlp` / FFmpeg 実行時例外 | `_download_worker()` 内 `except Exception` | `_safe_error_message()` で `https?://\S+` を `[URL]` へ置換、空白正規化・最大 300 文字（空時は例外クラス名）にしてログ出力。 |
-| 動画タイトルのログ出力 | `_safe_title()` | 非表示制御文字を除去（`character.isprintable()`）し、最大 100 文字に切り詰めて出力。 |
+| 同名ファイル | `_publish()` | 既存ファイルは残し、連番を付けて保存する。 |
 
 ## 7. テスト観点・検証
 
@@ -120,7 +121,7 @@
   - `.\.venv\Scripts\python.exe -m ruff check src tests`
   - `.\.venv\Scripts\python.exe -m black --check src tests`
   - `.\.venv\Scripts\python.exe -m pyright`
-- **テスト境界**: `tests/` 配下に 3 テストモジュール。実 YouTube・実 FFmpeg・GUI 操作は [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 の手動受入対象。
+- **テスト境界**: `tests/gui_smoke.py` は Windows の実画面と模擬取得処理を使う。実 YouTube・実 FFmpeg・再生は [05_UIOperationDesign.md](05_UIOperationDesign.md) §8 の手動受入対象。
 
 ## 8. 制約・関連文書
 
