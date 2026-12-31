@@ -36,8 +36,15 @@
 - [.codex/ProjectStatus.md](../.codex/ProjectStatus.md)：プロジェクトの現在地・検証記録
 - [README.md](../README.md)：リポジトリルートのクイックスタート案内
 
-## ChatGPTとCodexのGitHubハンドオフ
+## GitHub開発報告と直接レビュー
 
-- **ChatGPT → Codex**。既存のGitHub Issue/PRに目標と背景、対象repo・ブランチ・基準HEAD、変更範囲、優先順位、受入・レビュー・停止条件、認可済み範囲を記録する。Codexチャットでは目標1文、恒久URL、優先順位、最初の作業、停止条件を伝える。
-- **Codex → ChatGPT**。同じIssue/PRに変更SHA、検証結果、CIと独立レビューの実績、未確認事項、必要なHuman判断を残し、検証証拠はProjectのGitで追跡できるようにする。チャットでは結論、主な結果、固定URL、重大な停止、必要なHuman判断を伝える。受信側は対象SHAとEvidenceを照合する。
-- GitHubへの投稿後はCodexチャットまたは既存の認可済みCoordinator経路から起動する。Projectの保護規約・claim・Gateを適用する。公開記録には機密を含めず、GitHubを参照・更新できない場合は制約と許可済みのローカル記録の参照先を伝える。
+[共通手順](operations/Reporting.md) ｜ [詳細](templates/BriefReport.md) ｜ [簡易](templates/DevelopmentReport.md) ｜ [独立レビュー](templates/IndependentReview.md) ｜ [Evidenceスキーマ](templates/Evidence.schema.json) ｜ [検査](templates/Test-Evidence.ps1) ｜ [反例試験](templates/Test-ReportCases.ps1)
+
+1. Humanが方針を決め、ChatGPTのMarkdown指示書を承認して手動で親担当に渡す。既存のIssue・PRは追跡と統合に使う。
+2. Codexが調査、実装、試験、測定、独立レビュー、修正と再検証を行う。詳細、Evidence、レビュー、ProjectStatusを承認範囲の差分とともにGitHubへ反映する。
+3. Codexが所有者、可視性、対象枝、固定SHA、ファイル内容、リンクと機密除外を確認する。Windows版Codexは会話URL、指示本文、作業ID、既送信を照合し、ブラウザーから指示元へ要点と固定リンクだけを一度送り、送達を確認する。
+4. ChatGPTが自身のGitHub接続で直接取得し、差分・テスト・数値・独立承認を確認して次の指示書を作る。取得失敗や未反映は原因、影響、完了範囲と必要な対応を伝える。
+
+詳細は .docs/reports/、証跡は .docs/evidence/、独立レビューは .docs/reviews/ に作業ID-r01で保存する。形式は順にMarkdown、JSON、Markdown。判断は既存の決定記録または .docs/decisions/ に残す。修正は前回IDと指摘別の差分、再テスト・再レビューを添えて改訂番号を進め、前版を保持する。
+
+本件の反映権限は報告文書と関連する検査資材に限定する。保護規程、claim、既存の品質Gate、統合条件、製品のpush制限を維持する。公開可能な情報だけを掲載する。利用者のURL、曲名、保存先、音声、非公開の案件名やリンクを含めない。

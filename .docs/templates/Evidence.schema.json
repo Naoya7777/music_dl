@@ -1,0 +1,391 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*-r(0[1-9]|[1-9][0-9]+)$"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_report_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "timestamp_jst": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "\\+09:00$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "base_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "tested_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "tested_tree": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "configuration_version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "test_results": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "existing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "added": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_seconds": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "const": "UNKNOWN"
+            }
+          ]
+        }
+      },
+      "required": [
+        "existing",
+        "added",
+        "passed",
+        "failed",
+        "skipped",
+        "duration_seconds"
+      ]
+    },
+    "quality_metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "classification": {
+                "enum": [
+                  "MEASURED",
+                  "SYNTHETIC",
+                  "ESTIMATED"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "classification"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "classification": {
+                "enum": [
+                  "NOT_VERIFIED",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "classification",
+              "reason"
+            ]
+          }
+        ]
+      }
+    },
+    "performance_metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "classification": {
+                "enum": [
+                  "MEASURED",
+                  "SYNTHETIC",
+                  "ESTIMATED"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "classification"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "classification": {
+                "enum": [
+                  "NOT_VERIFIED",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "classification",
+              "reason"
+            ]
+          }
+        ]
+      }
+    },
+    "cost_metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "classification": {
+                "enum": [
+                  "MEASURED",
+                  "SYNTHETIC",
+                  "ESTIMATED"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit",
+              "classification"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "classification": {
+                "enum": [
+                  "NOT_VERIFIED",
+                  "UNKNOWN",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "classification",
+              "reason"
+            ]
+          }
+        ]
+      }
+    },
+    "acceptance_criteria": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "enum": [
+          "PASS",
+          "CONDITIONAL_PASS",
+          "FAIL",
+          "BLOCKED",
+          "NOT_VERIFIED"
+        ]
+      }
+    },
+    "review_status": {
+      "enum": [
+        "APPROVED",
+        "REQUIRED_CHANGES",
+        "BLOCKED",
+        "NOT_VERIFIED"
+      ]
+    },
+    "unresolved_issues": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "uniqueItems": true
+    },
+    "evidence_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "data_classification": {
+      "enum": [
+        "MEASURED",
+        "SYNTHETIC",
+        "ESTIMATED",
+        "NOT_VERIFIED",
+        "UNKNOWN",
+        "NOT_APPLICABLE"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "project_id",
+    "task_id",
+    "report_id",
+    "revision",
+    "previous_report_id",
+    "run_id",
+    "timestamp_utc",
+    "timestamp_jst",
+    "environment",
+    "base_commit",
+    "tested_commit",
+    "tested_tree",
+    "configuration_version",
+    "test_results",
+    "quality_metrics",
+    "performance_metrics",
+    "cost_metrics",
+    "acceptance_criteria",
+    "review_status",
+    "unresolved_issues",
+    "evidence_hashes",
+    "data_classification"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "revision": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "previous_report_id": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "previous_report_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*-r(0[1-9]|[1-9][0-9]+)$"
+          }
+        }
+      }
+    }
+  ]
+}
