@@ -1,5 +1,9 @@
 # music_dl Project Status
 
+## GitHub開発報告（2026-12-31 JST）
+
+Humanが指示書を手渡し、Codexが検証・独立レビュー後に詳細、Evidence、レビューをGitHubへ残す。Windows版から指示元へ要点と固定SHAのリンクを一度だけ送り、ChatGPTが直接取得・評価して次の指示書を作る。修正時も同様。製品の進捗、運転・承認条件は従来どおり。 [報告手順・書式](../.docs/README.md)
+
 Updated: 2026-12-16 JST. Baseline: `b819e72`. Current HEAD/index/worktree: query Git.
 
 ## Current Phase
