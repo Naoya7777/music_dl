@@ -38,7 +38,7 @@
 
 ## GitHub開発報告と直接レビュー
 
-[共通手順](operations/Reporting.md) ｜ [詳細](templates/BriefReport.md) ｜ [簡易](templates/DevelopmentReport.md) ｜ [独立レビュー](templates/IndependentReview.md) ｜ [Evidenceスキーマ](templates/Evidence.schema.json) ｜ [検査](templates/Test-Evidence.ps1) ｜ [反例試験](templates/Test-ReportCases.ps1)
+[共通手順](operations/Reporting.md) ｜ [簡易](templates/BriefReport.md) ｜ [詳細](templates/DevelopmentReport.md) ｜ [独立レビュー](templates/IndependentReview.md) ｜ [Evidenceスキーマ](templates/Evidence.schema.json) ｜ [検査](templates/Test-Evidence.ps1) ｜ [反例試験](templates/Test-ReportCases.ps1)
 
 1. Humanが方針を決め、ChatGPTのMarkdown指示書を承認して手動で親担当に渡す。既存のIssue・PRは追跡と統合に使う。
 2. Codexが調査、実装、試験、測定、独立レビュー、修正と再検証を行う。詳細、Evidence、レビュー、ProjectStatusを承認範囲の差分とともにGitHubへ反映する。
