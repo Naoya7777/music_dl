@@ -30,7 +30,7 @@
 
 秘密・個人情報の原本は除外する。大容量データは集計、取得条件、論理ID、SHA-256、再現手順だけを残す。ローカル限定の原本はChatGPTから直接参照できない。evidence_hashes は対象版のファイルパス等をキー、原バイトのSHA-256を値にし、自己参照を避ける。原本のハッシュ再計算と報告の数値照合は別途行う。
 
-PowerShell 7.4以降で、取得したテンプレートのディレクトリを指定して初版から改訂順に検査する。ID、重複、前版、時刻、件数を照合し、指標の単位・許容範囲は案件の固定評価で確認する。[反例試験](../templates/Test-ReportCases.ps1)に -Evidence で初版JSONを渡し、改訂の正常例と11の異常例を検査できる。従来形式の記録は当時の契約で読む。既存Gateの判定は変えない。
+PowerShell 7.4以降で、取得したテンプレートのディレクトリを指定して初版から改訂順に検査する。ID、重複、前版、時刻、件数を照合し、指標の単位・許容範囲は案件の固定評価で確認する。[反例試験](../templates/Test-ReportCases.ps1)に -Evidence で初版JSONを渡し、改訂の正常例と12の異常例を検査できる。従来形式の記録は当時の契約で読む。既存Gateの判定は変えない。
 
 ~~~powershell
 & "$templates/Test-Evidence.ps1" -Path @(".docs/evidence/TASK-r01.json", ".docs/evidence/TASK-r02.json")

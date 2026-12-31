@@ -33,6 +33,10 @@ try {
     Test-ReportCase missingParent { $paths = @($second) }
     Test-ReportCase previousId { $b.previous_report_id = $b.report_id }
     Test-ReportCase timestamp { $a.timestamp_jst = '2000-01-01T09:00:00+09:00' }
+    Test-ReportCase missingDate {
+        $a.timestamp_utc = '01:00Z'
+        $a.timestamp_jst = '10:00+09:00'
+    }
     Test-ReportCase totals { $a.test_results.passed++ }
     Test-ReportCase unknownField { $a['unexpected'] = 'synthetic' }
 } finally {
